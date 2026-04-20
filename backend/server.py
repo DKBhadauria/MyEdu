@@ -43,7 +43,8 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ["DB_NAME"]]
 
 EMERGENT_LLM_KEY = os.environ["EMERGENT_LLM_KEY"]
-LLM_MODEL = "claude-sonnet-4-5-20250929"
+PRIMARY_MODEL = ("gemini", "gemini-2.5-flash")
+FALLBACK_MODEL = ("anthropic", "claude-haiku-4-5-20251001")
 
 app = FastAPI(title="AI Interview Prep")
 api_router = APIRouter(prefix="/api")
@@ -158,12 +159,28 @@ def extract_text_from_file(path: Path, content_type: str) -> str:
         return ""
 
 
-def new_llm(session_id: str, system_message: str) -> LlmChat:
+def new_llm(session_id: str, system_message: str, provider_model=None) -> LlmChat:
+    p, m = provider_model or PRIMARY_MODEL
     return LlmChat(
         api_key=EMERGENT_LLM_KEY,
         session_id=session_id,
         system_message=system_message,
-    ).with_model("anthropic", LLM_MODEL)
+    ).with_model(p, m)
+
+
+async def llm_call_with_fallback(session_id: str, system_message: str, prompt: str) -> str:
+    """Call primary model, fall back to secondary on gateway errors."""
+    import asyncio as _asyncio
+    try:
+        chat = new_llm(session_id, system_message, PRIMARY_MODEL)
+        return await _asyncio.wait_for(chat.send_message(UserMessage(text=prompt)), timeout=40)
+    except Exception as e:
+        msg = str(e)
+        logger.warning(f"Primary LLM failed ({PRIMARY_MODEL}): {msg[:160]}. Falling back.")
+        if "Budget has been exceeded" in msg:
+            raise
+        chat = new_llm(session_id + "-fb", system_message, FALLBACK_MODEL)
+        return await _asyncio.wait_for(chat.send_message(UserMessage(text=prompt)), timeout=40)
 
 
 def parse_json_loose(raw: str) -> Any:
@@ -195,7 +212,6 @@ async def ai_extract_profile(resume_text: str, session_id: str) -> Dict[str, Any
         "Extract structured information from resumes into clean JSON. "
         "Return ONLY valid JSON, no prose, no code fences."
     )
-    chat = new_llm(f"{session_id}-parse", system_msg)
     prompt = f"""Analyze this resume text and output a JSON object with this exact shape:
 
 {{
@@ -223,7 +239,7 @@ Infer missing fields reasonably. If resume is empty/unreadable, return minimal d
 RESUME:
 \"\"\"{resume_text[:15000]}\"\"\"
 """
-    response = await chat.send_message(UserMessage(text=prompt))
+    response = await llm_call_with_fallback(f"{session_id}-parse", system_msg, prompt)
     try:
         data = parse_json_loose(response)
     except Exception as e:
@@ -238,7 +254,6 @@ async def ai_generate_questions(profile: Dict[str, Any], req: GenerateQuestionsR
         "You craft realistic, deep interview questions tailored to the candidate's resume. "
         "Tone: professional, supportive, interview-realistic. Return ONLY valid JSON, no prose."
     )
-    chat = new_llm(f"{req.session_id}-gen-{uuid.uuid4().hex[:8]}", system_msg)
 
     # Seed for diversity so every call produces different questions
     seed = random.randint(10000, 999999)
@@ -282,7 +297,7 @@ Rules:
 
 Return ONLY the JSON array.
 """
-    response = await chat.send_message(UserMessage(text=prompt))
+    response = await llm_call_with_fallback(f"{req.session_id}-gen-{uuid.uuid4().hex[:8]}", system_msg, prompt)
     try:
         raw_items = parse_json_loose(response)
     except Exception as e:
@@ -316,7 +331,6 @@ async def ai_evaluate(req: EvaluateAnswerRequest) -> EvaluationResult:
         "You are a senior interviewer evaluating candidate answers. "
         "Be fair, specific, and encouraging. Return ONLY valid JSON."
     )
-    chat = new_llm(f"{req.session_id}-eval-{uuid.uuid4().hex[:6]}", system_msg)
     prompt = f"""Evaluate this candidate's answer.
 
 QUESTION ({req.difficulty} / {req.category}):
@@ -339,7 +353,7 @@ Return JSON:
 }}
 Only the JSON.
 """
-    response = await chat.send_message(UserMessage(text=prompt))
+    response = await llm_call_with_fallback(f"{req.session_id}-eval-{uuid.uuid4().hex[:6]}", system_msg, prompt)
     try:
         data = parse_json_loose(response)
     except Exception as e:
@@ -425,7 +439,18 @@ async def generate_questions(req: GenerateQuestionsRequest):
     prof = await db.profiles.find_one({"session_id": req.session_id}, {"_id": 0})
     if not prof:
         raise HTTPException(status_code=404, detail="Profile not found")
-    questions = await ai_generate_questions(prof, req)
+    try:
+        questions = await ai_generate_questions(prof, req)
+    except Exception as e:
+        msg = str(e)
+        logger.error(f"generate-questions failed: {msg}")
+        if "Budget has been exceeded" in msg or "budget" in msg.lower():
+            raise HTTPException(status_code=402, detail="Your Universal LLM Key balance is exhausted. Please top up in Profile → Universal Key → Add Balance.")
+        if "502" in msg or "BadGateway" in msg:
+            raise HTTPException(status_code=503, detail="The AI provider is temporarily unavailable. Please try again in a moment.")
+        raise HTTPException(status_code=500, detail=f"Question generation failed: {msg[:200]}")
+    if not questions:
+        raise HTTPException(status_code=502, detail="The AI returned an empty set. Please try again.")
     # store latest set for export convenience
     await db.question_sets.insert_one({
         "session_id": req.session_id,
@@ -440,7 +465,16 @@ async def generate_questions(req: GenerateQuestionsRequest):
 
 @api_router.post("/evaluate-answer")
 async def evaluate_answer(req: EvaluateAnswerRequest):
-    result = await ai_evaluate(req)
+    try:
+        result = await ai_evaluate(req)
+    except Exception as e:
+        msg = str(e)
+        logger.error(f"evaluate-answer failed: {msg}")
+        if "Budget has been exceeded" in msg or "budget" in msg.lower():
+            raise HTTPException(status_code=402, detail="Your Universal LLM Key balance is exhausted. Please top up in Profile → Universal Key → Add Balance.")
+        if "502" in msg or "BadGateway" in msg:
+            raise HTTPException(status_code=503, detail="The AI provider is temporarily unavailable. Please try again.")
+        raise HTTPException(status_code=500, detail=f"Evaluation failed: {msg[:200]}")
     record = ProgressRecord(
         session_id=req.session_id,
         question_id=req.question_id,

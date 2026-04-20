@@ -40,7 +40,20 @@ export default function Practice() {
       toast.success(`Generated ${qs.length} fresh questions.`);
     } catch (e) {
       console.error(e);
-      toast.error(e?.response?.data?.detail || "Generation failed. Try again.");
+      const status = e?.response?.status;
+      const detail = e?.response?.data?.detail;
+      if (status === 402) {
+        toast.error(detail || "Universal LLM Key balance exhausted", {
+          duration: 10000,
+          description: "Go to Profile → Universal Key → Add Balance to top up.",
+        });
+      } else if (status === 503) {
+        toast.error("AI provider temporarily unavailable. Please try again.");
+      } else if (e?.code === "ECONNABORTED") {
+        toast.error("Generation timed out. The AI is slow right now — please retry.");
+      } else {
+        toast.error(detail || "Generation failed. Try again.");
+      }
     } finally {
       setLoading(false);
     }

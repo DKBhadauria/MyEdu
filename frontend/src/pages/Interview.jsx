@@ -45,7 +45,18 @@ export default function Interview() {
       setShowHint(false);
       setStarted(true);
     } catch (e) {
-      toast.error("Failed to start session.");
+      const status = e?.response?.status;
+      const detail = e?.response?.data?.detail;
+      if (status === 402) {
+        toast.error(detail || "Universal LLM Key balance exhausted", {
+          duration: 10000,
+          description: "Top up in Profile → Universal Key → Add Balance.",
+        });
+      } else if (status === 503) {
+        toast.error("AI provider temporarily unavailable. Retry shortly.");
+      } else {
+        toast.error(detail || "Failed to start session.");
+      }
     } finally {
       setLoading(false);
     }
@@ -76,7 +87,15 @@ export default function Interview() {
       setEvalResult(res);
       await refillIfNeeded(res.next_difficulty || current.difficulty);
     } catch (e) {
-      toast.error("Evaluation failed.");
+      const status = e?.response?.status;
+      const detail = e?.response?.data?.detail;
+      if (status === 402) {
+        toast.error(detail || "Universal LLM Key balance exhausted", { duration: 10000 });
+      } else if (status === 503) {
+        toast.error("AI temporarily unavailable. Retry shortly.");
+      } else {
+        toast.error(detail || "Evaluation failed.");
+      }
     } finally {
       setEvaluating(false);
     }
