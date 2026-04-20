@@ -30,6 +30,7 @@ export default function Header() {
           <div className="flex flex-col leading-none">
             <span className="font-heading font-black text-lg tracking-tight text-zinc-50">Preply<span className="text-blue-500">.ai</span></span>
             <span className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-mono mt-0.5">interview prep OS</span>
+            <span className="powered-by-badge mt-1.5" data-testid="powered-by-badge">Powered By DK Bhadauria</span>
           </div>
         </Link>
 
