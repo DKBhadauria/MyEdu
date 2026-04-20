@@ -1,0 +1,127 @@
+{
+  "theme": "dark",
+  "archetype": "4_swiss_high_contrast",
+  "domain": "Developer Tools / SaaS",
+  "colors": {
+    "background": "#09090b",
+    "surface": "#18181b",
+    "surface_elevated": "#27272a",
+    "border": "#27272a",
+    "border_hover": "#3f3f46",
+    "primary": "#2563eb",
+    "primary_hover": "#1d4ed8",
+    "primary_foreground": "#ffffff",
+    "accent": "#f59e0b",
+    "success": "#10b981",
+    "warning": "#f59e0b",
+    "error": "#ef4444",
+    "text_primary": "#fafafa",
+    "text_secondary": "#a1a1aa",
+    "text_muted": "#71717a",
+    "ring": "#2563eb"
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Outfit",
+      "body": "IBM Plex Sans",
+      "mono": "JetBrains Mono"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-zinc-50",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-zinc-50",
+      "h3": "text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100",
+      "h4": "text-lg sm:text-xl font-medium text-zinc-200",
+      "body": "text-base leading-relaxed text-zinc-400 font-body",
+      "body_small": "text-sm leading-relaxed text-zinc-500 font-body",
+      "overline": "text-xs font-bold uppercase tracking-[0.2em] text-zinc-500",
+      "code": "text-sm font-mono text-zinc-300 bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800"
+    }
+  },
+  "spacing_and_layout": {
+    "container_padding": "px-6 md:px-12 lg:px-24",
+    "section_spacing": "py-20 md:py-32",
+    "card_padding": "p-6 md:p-8",
+    "gap_tight": "gap-4",
+    "gap_standard": "gap-6",
+    "gap_loose": "gap-12",
+    "grid_modes": {
+      "dashboard_control_room": {
+        "container": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+        "primary_data": "col-span-1 md:col-span-2 lg:col-span-3",
+        "summary_widget": "col-span-1",
+        "feed_list": "col-span-1 row-span-2"
+      }
+    }
+  },
+  "surfaces": {
+    "header": "backdrop-blur-xl bg-zinc-950/70 border-b border-white/10 sticky top-0 z-50",
+    "card_default": "bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden",
+    "card_elevated": "bg-zinc-900 border border-zinc-700 shadow-xl rounded-xl",
+    "card_active_question": "bg-zinc-900 border border-blue-500/50 shadow-[0_0_15px_rgba(59,130,246,0.15)] rounded-2xl relative overflow-hidden",
+    "resume_dropzone": "border-2 border-dashed border-zinc-700 hover:border-blue-500 bg-zinc-900/50 hover:bg-zinc-900 transition-all rounded-2xl p-12 flex flex-col items-center justify-center text-center cursor-pointer group"
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md px-6 py-2 transition-colors",
+      "secondary": "bg-zinc-800 hover:bg-zinc-700 text-zinc-50 font-medium rounded-md px-6 py-2 border border-zinc-700 transition-colors",
+      "ghost": "hover:bg-zinc-800 text-zinc-400 hover:text-zinc-50 transition-colors px-4 py-2 rounded-md"
+    },
+    "badges": {
+      "difficulty_easy": "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider",
+      "difficulty_medium": "bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider",
+      "difficulty_hard": "bg-orange-500/10 text-orange-400 border border-orange-500/20 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider",
+      "difficulty_expert": "bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider",
+      "category": "bg-zinc-800 text-zinc-300 border border-zinc-700 px-2.5 py-0.5 rounded-md text-xs font-medium"
+    },
+    "forms": {
+      "input": "bg-zinc-950 border border-zinc-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-md text-zinc-50 placeholder:text-zinc-600 px-4 py-2",
+      "label": "text-sm font-medium text-zinc-300 mb-1.5 block"
+    },
+    "mock_interview": {
+      "question_text": "text-2xl sm:text-3xl font-heading font-semibold text-zinc-50 tracking-tight leading-tight",
+      "hidden_answer_trigger": "flex items-center justify-between w-full p-4 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 transition-colors text-left",
+      "hidden_answer_content": "p-6 bg-zinc-950 border-x border-b border-zinc-800 rounded-b-lg border-t-0 text-zinc-300 space-y-4"
+    }
+  },
+  "icons": {
+    "library": "@phosphor-icons/react",
+    "weight": "duotone",
+    "sizing": "w-5 h-5 md:w-6 md:h-6"
+  },
+  "motion": {
+    "hover_state": "transition-all duration-200 ease-in-out",
+    "reveal_answer": "transition-all duration-300 ease-out",
+    "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500"
+  },
+  "accessibility": {
+    "focus_ring": "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950",
+    "contrast_strategy": "Ensure 4.5:1 ratio for text. Active buttons must have clear text color. Use text-shadow if layered over gradients.",
+    "testing_attributes": "Add data-testid attributes to all interactive elements in kebab-case."
+  },
+  "media": {
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1725131481715-f0aa4357665d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTN8MHwxfHNlYXJjaHwxfHxzb2Z0d2FyZSUyMGVuZ2luZWVyJTIwYXZhdGFyfGVufDB8fHx8MTc3NjY3MjA2MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Male software engineer avatar",
+        "category": "user_avatar"
+      },
+      {
+        "url": "https://images.pexels.com/photos/3861951/pexels-photo-3861951.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Female software engineer avatar",
+        "category": "user_avatar_alternative"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "INSTALL @phosphor-icons/react library for icons.",
+    "Set the Tailwind config to use Outfit (heading), IBM Plex Sans (body), and JetBrains Mono (mono).",
+    "Ensure dark mode is default. Remove any pure white (#ffffff) backgrounds entirely.",
+    "Do NOT use HTML inputs for complex forms. Rely heavily on Shadcn UI (e.g., Progress, Accordion, Select, Tabs).",
+    "For the Mock Interview Flow, present one question card at a time centered on the screen, using the `card_active_question` styling.",
+    "The Reveal Answer toggle MUST feel like expanding code in an IDE. Use `hidden_answer_trigger` and `hidden_answer_content` classes.",
+    "Use Phosphor icons with `weight=\"duotone\"` for all UI icons.",
+    "Implement the 'bento' grid for the dashboard using `grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6`.",
+    "Add `data-testid` to all actionable components like 'upload-resume-dropzone', 'start-mock-interview-button', 'reveal-answer-toggle'.",
+    "Provide PDF/Word export functionality visually integrated using the Ghost or Secondary button styles with explicit export icons."
+  ]
+}
