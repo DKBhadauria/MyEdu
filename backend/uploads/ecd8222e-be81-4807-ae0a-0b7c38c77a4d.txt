@@ -1,0 +1,36 @@
+JOHN DOE
+Senior Full-Stack Engineer
+john.doe@example.com | linkedin.com/in/johndoe | San Francisco, CA
+
+PROFESSIONAL SUMMARY
+Senior engineer with 7 years building scalable SaaS platforms in .NET / Blazor / Azure. Specialized in microservices architecture, event-driven systems, and TDD.
+
+EXPERIENCE
+
+Acme Cloud, Senior Software Engineer (2021 - Present)
+- Architected a Blazor Server + .NET 8 platform serving 2M monthly active users
+- Led migration of monolith to microservices on Azure Kubernetes Service
+- Implemented CQRS + event sourcing using MediatR, RabbitMQ, SQL Server
+- Championed xUnit + Moq TDD practice; raised coverage from 40% to 88%
+- Designed REST APIs consumed by 30+ internal services and external partners
+
+Northwind Corp, Software Engineer (2018 - 2021)
+- Built internal portals with Blazor WebAssembly and ASP.NET Core
+- Deployed to Azure App Service with Azure DevOps CI/CD pipelines
+- Introduced Redis caching, reducing P95 latency from 1.2s to 280ms
+
+PROJECTS
+- OrderFlow: event-driven order processing on Azure Service Bus / Functions
+- DataLens: real-time analytics dashboard using Blazor + SignalR
+
+SKILLS
+Languages: C#, TypeScript, JavaScript, SQL, Python
+Frameworks: .NET 8, Blazor (Server + WASM), ASP.NET Core, React, Entity Framework
+Cloud: Azure (AKS, App Service, Functions, Service Bus, Cosmos DB, Key Vault)
+Databases: SQL Server, PostgreSQL, Cosmos DB, Redis
+Tools: Docker, Kubernetes, Git, Azure DevOps, Terraform
+Architecture: Microservices, CQRS, Event Sourcing, DDD, Clean Architecture
+Testing: xUnit, NUnit, Moq, Playwright, TDD
+
+EDUCATION
+B.S. Computer Science, UC Berkeley, 2018
