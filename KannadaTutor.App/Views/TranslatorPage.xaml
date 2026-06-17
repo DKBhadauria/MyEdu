@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:KannadaTutor.App.ViewModels"
+             xmlns:models="clr-namespace:KannadaTutor.App.Models"
+             x:DataType="vm:TranslatorViewModel"
+             x:Class="KannadaTutor.App.Views.TranslatorPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F5EFE6">
+
+    <Grid RowDefinitions="56,Auto,Auto,*">
+
+        <!-- ═══ COMPACT HEADER ═══ -->
+        <Grid Grid.Row="0" Padding="14,0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#E65C00" Offset="0"/>
+                    <GradientStop Color="#F9A825" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <!-- KT Logo -->
+                <Border Grid.Column="0" BackgroundColor="White" StrokeThickness="0"
+                        WidthRequest="34" HeightRequest="34" Padding="0" VerticalOptions="Center">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="8"/></Border.StrokeShape>
+                    <Label Text="KT" FontSize="14" FontAttributes="Bold"
+                           TextColor="#E65C00" HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+                <!-- Title -->
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0,0,0" Spacing="0">
+                    <Label Text="Kannada Tutor" FontSize="16" FontAttributes="Bold" TextColor="White"/>
+                    <Label Text="Speak &amp; Learn" FontSize="10" TextColor="#FFE0B2"/>
+                </VerticalStackLayout>
+                <!-- Hello DK greeting -->
+                <Label Grid.Column="2"
+                       Text="Hello DK" FontSize="13" FontAttributes="Bold"
+                       TextColor="#FFE0B2" VerticalOptions="Center" Margin="0,0,6,0"/>
+                <!-- Settings Gear -->
+                <Button Grid.Column="3"
+                        Text="⚙" FontSize="20"
+                        BackgroundColor="Transparent"
+                        TextColor="White"
+                        WidthRequest="44" HeightRequest="44"
+                        Padding="0"
+                        Command="{Binding OpenSettingsCommand}"
+                        VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+        <!-- ═══ INPUT CARD ═══ -->
+        <Border Grid.Row="1" Margin="10,8,10,0" BackgroundColor="White"
+                StrokeThickness="0" Padding="12,10">
+            <Border.StrokeShape><RoundRectangle CornerRadius="16"/></Border.StrokeShape>
+            <Border.Shadow><Shadow Brush="Black" Offset="0,3" Radius="12" Opacity="0.10"/></Border.Shadow>
+
+            <VerticalStackLayout Spacing="8">
+
+                <!-- Text input -->
+                <Border BackgroundColor="#FBF7F0" StrokeThickness="1" Stroke="#F0DEC8" Padding="10,6">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="10"/></Border.StrokeShape>
+                    <Editor Placeholder="Type or speak (English / हिंदी / Romanized Kannada)..."
+                            Text="{Binding InputText}"
+                            AutoSize="TextChanges"
+                            MinimumHeightRequest="60"
+                            MaximumHeightRequest="100"
+                            FontSize="15"
+                            TextColor="#1A1A2E"
+                            PlaceholderColor="#CCBBAA"
+                            BackgroundColor="Transparent"/>
+                </Border>
+
+                <!-- Listening indicator -->
+                <Border IsVisible="{Binding IsListening}"
+                        BackgroundColor="#FFF3E0" StrokeThickness="0" Padding="10,6">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="8"/></Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <ActivityIndicator IsRunning="True" Color="#E65C00" WidthRequest="16" HeightRequest="16" VerticalOptions="Center"/>
+                        <Label Text="Listening... (pause 6 sec to auto-translate)"
+                               FontSize="12" TextColor="#E65C00" FontAttributes="Bold" VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Action row -->
+                <Grid ColumnDefinitions="44,36,*,Auto" ColumnSpacing="6">
+                    <!-- Mic FAB -->
+                    <Button Grid.Column="0"
+                            Command="{Binding ToggleListenCommand}"
+                            WidthRequest="44" HeightRequest="44"
+                            CornerRadius="22"
+                            FontSize="20"
+                            BackgroundColor="{Binding IsListening, Converter={StaticResource BoolToListenColorConverter}}"
+                            TextColor="White"
+                            Padding="0">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsListening}" Value="False">
+                                <Setter Property="Text" Value="🎤"/>
+                            </DataTrigger>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsListening}" Value="True">
+                                <Setter Property="Text" Value="⏹"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <!-- EN / HI mic language toggle -->
+                    <Button Grid.Column="1"
+                            Text="{Binding MicInHindi, Converter={StaticResource BoolToMicLangConverter}}"
+                            Command="{Binding ToggleMicLanguageCommand}"
+                            IsEnabled="{Binding IsListening, Converter={StaticResource InvertBoolConverter}}"
+                            WidthRequest="36" HeightRequest="44"
+                            CornerRadius="8"
+                            FontSize="11" FontAttributes="Bold"
+                            BackgroundColor="#F0E8D0"
+                            TextColor="#E65C00"
+                            Padding="0"
+                            ToolTipProperties.Text="Tap to switch mic language (English / Hindi)"/>
+                    <!-- Translate -->
+                    <Button Grid.Column="2"
+                            Text="Translate →"
+                            Command="{Binding TranslateCommand}"
+                            IsEnabled="{Binding IsLoading, Converter={StaticResource InvertBoolConverter}}"
+                            BackgroundColor="#E65C00"
+                            TextColor="White"
+                            CornerRadius="12"
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            HeightRequest="44"
+                            Padding="0">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsLoading}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#CCC"/>
+                                <Setter Property="Text" Value="Translating..."/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <!-- Clear All -->
+                    <Button Grid.Column="3"
+                            Text="✕ All"
+                            Command="{Binding ClearAllCommand}"
+                            IsVisible="{Binding HasResults}"
+                            BackgroundColor="#EEEEEE"
+                            TextColor="#888"
+                            CornerRadius="10"
+                            FontSize="12"
+                            HeightRequest="44"
+                            WidthRequest="60"
+                            Padding="0"/>
+                </Grid>
+
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ═══ ERROR STRIP ═══ -->
+        <Border Grid.Row="2"
+                IsVisible="{Binding ErrorMessage, Converter={StaticResource NotNullOrEmptyConverter}}"
+                Margin="10,4,10,0" BackgroundColor="#FFF0F0" StrokeThickness="0" Padding="12,7">
+            <Border.StrokeShape><RoundRectangle CornerRadius="10"/></Border.StrokeShape>
+            <Label Text="{Binding ErrorMessage}" FontSize="12" TextColor="#C0392B"/>
+        </Border>
+
+        <!-- ═══ RESULTS QUEUE ═══ -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Results}"
+                        Margin="10,6,10,0"
+                        IsVisible="{Binding HasResults}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:TranslationResultItem">
+                    <Border Margin="0,0,0,8" BackgroundColor="White" StrokeThickness="0" Padding="0">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="16"/></Border.StrokeShape>
+                        <Border.Shadow><Shadow Brush="Black" Offset="0,2" Radius="8" Opacity="0.08"/></Border.Shadow>
+
+                        <VerticalStackLayout Spacing="0">
+                            <!-- Color bar top -->
+                            <Grid HeightRequest="4">
+                                <Grid.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#E65C00" Offset="0"/>
+                                        <GradientStop Color="#F9A825" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Grid.Background>
+                            </Grid>
+
+                            <Grid Padding="12,8,12,10" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+
+                                <!-- Input text (small caption) -->
+                                <Label Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                                       Text="{Binding InputText}" FontSize="11" TextColor="#AAAAAA"
+                                       MaxLines="1" LineBreakMode="TailTruncation" Margin="0,0,0,4"/>
+
+                                <!-- Romanized -->
+                                <Label Grid.Row="1" Grid.Column="0"
+                                       Text="{Binding KannadaRomanized}"
+                                       FontSize="20" FontAttributes="Bold" TextColor="#E65C00"
+                                       IsVisible="{Binding KannadaRomanized, Converter={StaticResource NotNullOrEmptyConverter}}"/>
+
+                                <!-- Hindi Script -->
+                                <Label Grid.Row="2" Grid.Column="0"
+                                       Text="{Binding KannadaHindiScript}"
+                                       FontSize="18" FontAttributes="Bold" TextColor="#7B2FBE"
+                                       IsVisible="{Binding HasHindiScript}"
+                                       Margin="0,2,0,0"/>
+
+                                <!-- Meaning (for Kannada→ reverse) -->
+                                <Label Grid.Row="3" Grid.Column="0"
+                                       Text="{Binding MeaningHindi}"
+                                       FontSize="14" TextColor="#27AE60"
+                                       IsVisible="{Binding HasMeaning}"
+                                       Margin="0,2,0,0"/>
+
+                                <!-- Provider tag -->
+                                <Label Grid.Row="4" Grid.Column="0"
+                                       Text="{Binding ProviderUsed, StringFormat='via {0}'}"
+                                       FontSize="9" TextColor="#DDD" Margin="0,4,0,0"/>
+
+                                <!-- Action buttons column -->
+                                <VerticalStackLayout Grid.Row="0" Grid.RowSpan="5" Grid.Column="1"
+                                                     Spacing="6" VerticalOptions="Center" Margin="8,0,0,0">
+                                    <Button Text="🔊"
+                                            Command="{Binding ListenCommand}"
+                                            BackgroundColor="#2ECC71" TextColor="White"
+                                            CornerRadius="8" WidthRequest="36" HeightRequest="32"
+                                            FontSize="14" Padding="0"/>
+                                    <Button Text="{Binding IsFavorite, Converter={StaticResource BoolToFavTextConverter}}"
+                                            Command="{Binding ToggleFavoriteCommand}"
+                                            BackgroundColor="{Binding IsFavorite, Converter={StaticResource BoolToFavColorConverter}}"
+                                            TextColor="White"
+                                            CornerRadius="8" WidthRequest="36" HeightRequest="32"
+                                            FontSize="13" Padding="0"/>
+                                    <Button Text="✕"
+                                            Command="{Binding DeleteCommand}"
+                                            BackgroundColor="#EEEEEE" TextColor="#999"
+                                            CornerRadius="8" WidthRequest="36" HeightRequest="32"
+                                            FontSize="14" Padding="0"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="72" Color="Transparent"/>
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- Empty state for results -->
+        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" HorizontalOptions="Center"
+                             IsVisible="{Binding HasResults, Converter={StaticResource InvertBoolConverter}}"
+                             Spacing="8" Margin="32,0">
+            <Label Text="🔤" FontSize="48" HorizontalOptions="Center"/>
+            <Label Text="Type or tap 🎤 to speak" FontSize="15" TextColor="#BBBBBB"
+                   HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

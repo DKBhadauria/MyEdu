@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:KannadaTutor.App.ViewModels"
+             x:DataType="vm:SettingsViewModel"
+             x:Class="KannadaTutor.App.Views.SettingsPage"
+             Title="Settings"
+             BackgroundColor="{AppThemeBinding Light=#F8F9FA, Dark=#1A1A2E}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <Label Text="Server Configuration" FontSize="20" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}" />
+
+            <Frame CornerRadius="12" Padding="16"
+                   BackgroundColor="{AppThemeBinding Light=White, Dark=#16213E}"
+                   HasShadow="True">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="API Server URL" FontAttributes="Bold" FontSize="14"
+                           TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}" />
+                    <Label Text="For Android emulator use: http://10.0.2.2:8080&#10;For device on same WiFi, use your PC's local IP: http://192.168.x.x:8080&#10;For deployed backend, use your Render/Railway URL."
+                           FontSize="12" TextColor="#7F8C8D" />
+                    <Entry Text="{Binding ApiBaseUrl}"
+                           Placeholder="http://10.0.2.2:8080"
+                           Keyboard="Url"
+                           TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}"
+                           BackgroundColor="Transparent" />
+                    <HorizontalStackLayout Spacing="12">
+                        <Button Text="Save"
+                                Command="{Binding SaveSettingsCommand}"
+                                BackgroundColor="#E67E22"
+                                TextColor="White" CornerRadius="8"
+                                WidthRequest="100" />
+                        <Button Text="Test Connection"
+                                Command="{Binding TestConnectionCommand}"
+                                BackgroundColor="#2980B9"
+                                TextColor="White" CornerRadius="8" />
+                    </HorizontalStackLayout>
+                    <ActivityIndicator IsRunning="{Binding IsTesting}" IsVisible="{Binding IsTesting}"
+                                       Color="#E67E22" HorizontalOptions="Start" />
+                    <Label Text="{Binding StatusMessage}" FontSize="13"
+                           TextColor="{Binding StatusMessage, Converter={StaticResource StatusColorConverter}}"
+                           IsVisible="{Binding StatusMessage, Converter={StaticResource NotNullOrEmptyConverter}}" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="About" FontSize="20" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}" />
+
+            <Frame CornerRadius="12" Padding="16"
+                   BackgroundColor="{AppThemeBinding Light=White, Dark=#16213E}"
+                   HasShadow="True">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Kannada Tutor v1.0" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}" />
+                    <Label Text="A speaking-focused Kannada learning app. All Kannada output is shown in Hindi (Devanagari) and English (Roman) scripts — never in Kannada script."
+                           FontSize="13" TextColor="#7F8C8D" />
+                    <Label Text="Free Tier APIs used: Google Gemini, Groq, Cohere, HuggingFace, Google Cloud TTS"
+                           FontSize="12" TextColor="#95A5A6" />
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

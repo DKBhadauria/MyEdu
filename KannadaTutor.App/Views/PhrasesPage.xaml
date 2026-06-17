@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:KannadaTutor.App.ViewModels"
+             xmlns:models="clr-namespace:KannadaTutor.App.Models"
+             x:DataType="vm:PhrasesViewModel"
+             x:Class="KannadaTutor.App.Views.PhrasesPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F5EFE6">
+
+    <Grid RowDefinitions="56,Auto,Auto,*">
+
+        <!-- Compact Header -->
+        <Grid Grid.Row="0" Padding="14,0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#E65C00" Offset="0"/>
+                    <GradientStop Color="#F9A825" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="📚  Phrase Library"
+                       FontSize="17" FontAttributes="Bold"
+                       TextColor="White" VerticalOptions="Center"/>
+                <Label Grid.Column="1"
+                       Text="Hello DK" FontSize="13" FontAttributes="Bold"
+                       TextColor="#FFE0B2" VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+        <!-- Search bar -->
+        <Border Grid.Row="1" BackgroundColor="White" StrokeThickness="0" Padding="10,6">
+            <SearchBar Placeholder="Search phrases..."
+                       Text="{Binding SearchText}"
+                       BackgroundColor="#F5F5F5"
+                       FontSize="14"
+                       HeightRequest="44"/>
+        </Border>
+
+        <!-- Category filter pills — horizontal scroll, selection tracked by CollectionView -->
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding Categories}"
+                        SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                        SelectionMode="Single"
+                        BackgroundColor="White"
+                        HeightRequest="48">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border Margin="0,6" Padding="16,8"
+                            StrokeThickness="0">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="20"/></Border.StrokeShape>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="#F0EFEC"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="#E65C00"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+                        <Label Text="{Binding .}"
+                               FontSize="13" FontAttributes="Bold"
+                               TextColor="#444" VerticalOptions="Center"/>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Phrases List -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Phrases}"
+                        Margin="10,8,10,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Phrase">
+                    <Border Margin="0,0,0,10" BackgroundColor="White" StrokeThickness="0" Padding="0">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="16"/></Border.StrokeShape>
+                        <Border.Shadow><Shadow Brush="Black" Offset="0,2" Radius="8" Opacity="0.08"/></Border.Shadow>
+
+                        <VerticalStackLayout Spacing="0">
+                            <!-- Accent bar -->
+                            <Grid HeightRequest="3">
+                                <Grid.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#E65C00" Offset="0"/>
+                                        <GradientStop Color="#F9A825" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Grid.Background>
+                            </Grid>
+
+                            <Grid Padding="14,10,14,12" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+
+                                <!-- English text (small label — context only) -->
+                                <Label Grid.Row="0" Grid.Column="0"
+                                       Text="{Binding EnglishText}"
+                                       FontSize="12" TextColor="#AAAAAA"/>
+
+                                <!-- KannadaRomanized (BIG orange — what to say) -->
+                                <Label Grid.Row="1" Grid.Column="0"
+                                       Text="{Binding KannadaRomanized}"
+                                       FontSize="22" FontAttributes="Bold" TextColor="#E65C00"
+                                       Margin="0,2,0,0"/>
+
+                                <!-- KannadaHindiScript (purple — how it sounds in Hindi letters) -->
+                                <Label Grid.Row="2" Grid.Column="0"
+                                       Text="{Binding KannadaHindiScript}"
+                                       FontSize="17" TextColor="#7B2FBE"
+                                       IsVisible="{Binding KannadaHindiScript, Converter={StaticResource NotNullOrEmptyConverter}}"
+                                       Margin="0,2,0,0"/>
+
+                                <!-- HindiText labeled as "Meaning" (not shown as the primary Hindi) -->
+                                <HorizontalStackLayout Grid.Row="3" Grid.Column="0"
+                                                       Spacing="4" Margin="0,5,0,0"
+                                                       IsVisible="{Binding HindiText, Converter={StaticResource NotNullOrEmptyConverter}}">
+                                    <Label Text="अर्थ:" FontSize="11" TextColor="#AAAAAA" VerticalOptions="Center"/>
+                                    <Label Text="{Binding HindiText}" FontSize="13"
+                                           TextColor="#27AE60" FontAttributes="Bold"/>
+                                </HorizontalStackLayout>
+
+                                <!-- Action buttons — 44px minimum touch targets -->
+                                <VerticalStackLayout Grid.Row="0" Grid.RowSpan="4" Grid.Column="1"
+                                                     Spacing="8" VerticalOptions="Center" Margin="10,0,0,0">
+                                    <Button Text="🔊"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PhrasesViewModel}}, Path=ListenCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#2ECC71" TextColor="White"
+                                            CornerRadius="10" WidthRequest="44" HeightRequest="44"
+                                            FontSize="18" Padding="0"/>
+                                    <Button Text="{Binding IsFavorite, Converter={StaticResource BoolToFavTextConverter}}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PhrasesViewModel}}, Path=ToggleFavoriteCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{Binding IsFavorite, Converter={StaticResource BoolToFavColorConverter}}"
+                                            TextColor="White"
+                                            CornerRadius="10" WidthRequest="44" HeightRequest="44"
+                                            FontSize="16" Padding="0"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="72" Color="Transparent"/>
+            </CollectionView.Footer>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

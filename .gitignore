@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Secrets — NEVER commit real keys
+**/appsettings.Development.json
+**/appsettings.*.json
+# But DO commit the base appsettings.json (which has empty keys)
+!**/appsettings.json
+
+# MAUI Android key store (if created)
+*.keystore
+*.jks
+
+# Rider / VS Code / JetBrains
+.idea/
+.vscode/settings.json
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+.nuget/
+
+# OS
+.DS_Store
+Thumbs.db

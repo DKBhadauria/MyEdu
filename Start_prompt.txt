@@ -1,0 +1,27 @@
+Hi, I want to create one mobile app with the following requirements:
+**IMPORTANT :
+  - I can not read and write Kannada 
+  - But I want to communicate in Kannada, meaning I want to speak and listen/understand kannada.
+  - Actually I want speaking course in Kannada, So that I can communicate with Kannada people.
+  - To learn this I want to create one mobile application.
+  - I want to use all free tier in development. you need to use multiple llm models so limit will not be exhaust,
+    If one model's limit end it can auto switch to next model.
+  - I will use VS code for development, you can use any language and db which is fisible and handy as free tier, but I would prefer C#.
+** REQUIREMENTS:
+  - If I speak in hindi or english, It must convert to kannada, 
+    but kannada words on ui must show in Hindi and English only not write in actual kannada.
+    because I can not read kannada, so I want conversation must show in both hindi and english only.
+  - It also support vice-versa, meaning If I speak in kannada then it should able to convert meaning into Hindi & English both.
+  - This conversation must store, and I can check history also if I want to check previous words or sentences.
+    And it must provide option to clear particular conversation permanently to reduce memory uses.
+  - If I am not able to read/speak kannada word, provide speak mode also so that I can listen correct pronounce.
+  - Application should be promt responded. performance should be high.
+  - Provide some option to mark as favourite/Remember any word or sentence so that easily I can go to that section 
+    and read again that to memorize those words if those are frequently used in communication.
+  - Provide some readymade available kannada words/sentences those frequently used in daily communication.
+    these kannada words/sentences must pre written in hindi & english and alos provide option to listen these words.
+  
+  - Keep in mind that I also want to use this in my personal mobile, so design and archetecture must be containerized,
+    or some way I can use this deployed app in my mobile, so there will be no issue for storage or some thing.
+  - Keep the scope to add authentication & authorization in future.
+  ------------------------------

@@ -1,0 +1,17 @@
+Hello,
+    - In the phrase library tab, you are showing hindi for english word(like 'Yes' to 'हाँ' )
+      But I want hindi for kannada word (like for Yes : Howdu - must show in Hindi pronounce )
+    - In the phrase library tab, filter by category: filter is not properly alligned on ui, fix this ui.
+    - In the search tab, also provide edit option in the list of histry below showing, to edit the kananda word if model return wrong in any case,
+      and once save this hindi word should automatically updated accordingly.
+    - plese add the claude.md file in the project so that it will use as refeerence in future modification.
+    - Check the ui, it must compatible in mobile also. I will use this in mobile.
+    - on the top right corner use "Hello DK" text to look good and attractive ui.
+    - Make proper attractive ui. font size and button sise must be according to mobile. so that proper layout fit in mobile size.
+    - In mobile scroll should work with touch scroll: like up or down and left or right.
+    - Make sure listen option should compatible with mobile's default one. so the perfomanc will be better.
+    - Make sure speak (mic) also must be compatible with mobiles's default one.
+    ----------------------------
+    - After fixing all these issues, prepare some container image or something so that I can install this app into my mobile.
+    - make sure api connection or llm model keys and all must be part of single container.
+      I need one bundle to including everything to install in my mobile in simple and easy steps. 

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:KannadaTutor.App.ViewModels"
+             xmlns:models="clr-namespace:KannadaTutor.App.Models"
+             x:DataType="vm:HistoryViewModel"
+             x:Class="KannadaTutor.App.Views.HistoryPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F5EFE6">
+
+    <Grid RowDefinitions="56,*">
+
+        <!-- Compact Header -->
+        <Grid Grid.Row="0" Padding="14,0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#E65C00" Offset="0"/>
+                    <GradientStop Color="#F9A825" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <Label Grid.Column="0" Text="🕐  History"
+                       FontSize="17" FontAttributes="Bold" TextColor="White"
+                       VerticalOptions="Center"/>
+                <Label Grid.Column="1"
+                       Text="Hello DK" FontSize="13" FontAttributes="Bold"
+                       TextColor="#FFE0B2" VerticalOptions="Center" Margin="0,0,10,0"/>
+                <Button Grid.Column="2"
+                        Text="Clear All"
+                        Command="{Binding ClearAllCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#FFE0B2"
+                        FontSize="13"
+                        Padding="0"
+                        IsVisible="{Binding IsEmpty, Converter={StaticResource InvertBoolConverter}}"
+                        VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                               Color="#E65C00" VerticalOptions="Center" HorizontalOptions="Center"/>
+
+            <Label IsVisible="{Binding IsEmpty}"
+                   Text="No history yet.&#10;Translate something to see it here."
+                   VerticalOptions="Center" HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   TextColor="#AAAAAA" FontSize="15" Margin="32,0"/>
+
+            <CollectionView ItemsSource="{Binding Entries}"
+                            IsVisible="{Binding IsEmpty, Converter={StaticResource InvertBoolConverter}}"
+                            Margin="10,8,10,0">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ConversationEntry">
+                        <Border Margin="0,0,0,8" BackgroundColor="White" StrokeThickness="0" Padding="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="14"/></Border.StrokeShape>
+                            <Border.Shadow><Shadow Brush="Black" Offset="0,2" Radius="8" Opacity="0.07"/></Border.Shadow>
+
+                            <Grid Padding="12,10" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+
+                                <!-- Input text -->
+                                <Label Grid.Row="0" Grid.Column="0"
+                                       Text="{Binding InputText}" FontSize="12" TextColor="#AAAAAA"
+                                       MaxLines="1" LineBreakMode="TailTruncation"/>
+                                <!-- Romanized (big orange — the Kannada in English letters) -->
+                                <Label Grid.Row="1" Grid.Column="0"
+                                       Text="{Binding KannadaRomanized}"
+                                       FontSize="20" FontAttributes="Bold" TextColor="#E65C00"
+                                       IsVisible="{Binding KannadaRomanized, Converter={StaticResource NotNullOrEmptyConverter}}"/>
+                                <!-- Hindi Script (purple — same Kannada sound in Devanagari) -->
+                                <Label Grid.Row="2" Grid.Column="0"
+                                       Text="{Binding KannadaHindiScript}"
+                                       FontSize="17" TextColor="#7B2FBE"
+                                       IsVisible="{Binding KannadaHindiScript, Converter={StaticResource NotNullOrEmptyConverter}}"/>
+                                <!-- Date -->
+                                <Label Grid.Row="3" Grid.Column="0"
+                                       Text="{Binding CreatedAt, StringFormat='{0:dd MMM, HH:mm}'}"
+                                       FontSize="10" TextColor="#CCCCCC" Margin="0,2,0,0"/>
+
+                                <!-- Action buttons (min 44px touch targets) -->
+                                <VerticalStackLayout Grid.Row="0" Grid.RowSpan="4" Grid.Column="1"
+                                                     Spacing="6" VerticalOptions="Center" Margin="8,0,0,0">
+                                    <Button Text="🔊"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=ListenCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#2ECC71" TextColor="White"
+                                            CornerRadius="10" WidthRequest="44" HeightRequest="44"
+                                            FontSize="16" Padding="0"/>
+                                    <Button Text="✏️"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=EditCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#3498DB" TextColor="White"
+                                            CornerRadius="10" WidthRequest="44" HeightRequest="44"
+                                            FontSize="16" Padding="0"/>
+                                    <Button Text="{Binding IsFavorite, Converter={StaticResource BoolToFavTextConverter}}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=ToggleFavoriteCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{Binding IsFavorite, Converter={StaticResource BoolToFavColorConverter}}"
+                                            TextColor="White"
+                                            CornerRadius="10" WidthRequest="44" HeightRequest="44"
+                                            FontSize="16" Padding="0"/>
+                                    <Button Text="🗑"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=DeleteCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="#EEEEEE" TextColor="#999"
+                                            CornerRadius="10" WidthRequest="44" HeightRequest="44"
+                                            FontSize="18" Padding="0"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="72" Color="Transparent"/>
+                </CollectionView.Footer>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>

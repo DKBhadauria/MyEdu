@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./KannadaTutor.Api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - LlmProviders__Gemini__ApiKey=${GEMINI_API_KEY}
+      - LlmProviders__Groq__ApiKey=${GROQ_API_KEY}
+      - LlmProviders__Cohere__ApiKey=${COHERE_API_KEY}
+      - LlmProviders__HuggingFace__ApiKey=${HUGGINGFACE_API_KEY}
+      - GoogleCloud__TtsApiKey=${GOOGLE_TTS_API_KEY}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
