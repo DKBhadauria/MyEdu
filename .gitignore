@@ -1,0 +1,40 @@
+## .NET Build artifacts
+bin/
+obj/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docview
+
+## Rider / JetBrains
+.idea/
+*.DotSettings.user
+
+## SQLite databases (runtime files — never commit)
+*.db
+*.db-shm
+*.db-wal
+
+## User secrets manifest (secrets stored in OS user profile, not here)
+## appsettings.Development.json is OK to commit (no secrets)
+## appsettings.Production.json should NOT be committed if it has secrets
+appsettings.Production.json
+
+## NuGet
+*.nupkg
+.nuget/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Logs
+logs/
+*.log
+
+## Test results
+TestResults/
+coverage/

@@ -1,0 +1,110 @@
+@page "/interview/report/{InterviewId:guid}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using System.Security.Claims
+@using AiInterviewCoach.Application.Features.Reports
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ReportService Reports
+
+<PageTitle>Interview Report - AI Interview Coach</PageTitle>
+
+<div class="container py-4" style="max-width: 960px;">
+    <a href="/dashboard" class="small">&larr; Back to dashboard</a>
+    <h3 class="mt-2 mb-3">Interview Report</h3>
+
+    @if (_loading)
+    {
+        <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+    }
+    else if (_error is not null)
+    {
+        <div class="alert alert-warning">@_error</div>
+    }
+    else if (_report is { } r)
+    {
+        <p class="text-secondary">@r.Summary</p>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4"><div class="card text-center h-100"><div class="card-body">
+                <div class="small text-secondary">Overall score</div><div class="display-6">@r.OverallScore.ToString("0.#")</div><div class="small">@r.QuestionsPassed of @r.QuestionsAnswered answered well</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card text-center h-100"><div class="card-body">
+                <div class="small text-secondary">Interview readiness</div><div class="display-6">@r.Readiness.Score.ToString("0")</div><div class="small fw-semibold">@r.Readiness.Label</div>
+                <div class="small text-secondary">@r.Readiness.Basis</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card text-center h-100"><div class="card-body">
+                <div class="small text-secondary">Last @r.Comparison.EvaluationsInWindow evaluation(s)</div>
+                <div class="display-6">@r.Comparison.FiveEvaluationAverage.ToString("0.#")</div>
+                <div class="small">@string.Join(" → ", r.Comparison.OverallSeries.Select(s => s.ToString("0")))</div>
+                <div class="small text-secondary">@r.Comparison.Message</div>
+            </div></div></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><div class="card h-100"><div class="card-header">Category scores</div><ul class="list-group list-group-flush">
+                @foreach (var c in r.CategoryScores)
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>@c.Name</span><strong>@c.Score.ToString("0")</strong></li>
+                }
+            </ul></div></div>
+            <div class="col-md-6"><div class="card h-100"><div class="card-header">Technology scores</div><ul class="list-group list-group-flush">
+                @foreach (var t in r.TechnologyScores)
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>@t.Technology <span class="text-secondary small">(@t.Questions)</span></span><strong>@t.Score.ToString("0")</strong></li>
+                }
+            </ul></div></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><div class="card h-100 border-success-subtle"><div class="card-header text-success">Strengths</div><ul class="list-group list-group-flush">
+                @foreach (var s in r.Strengths) { <li class="list-group-item small">@s</li> }
+            </ul></div></div>
+            <div class="col-md-6"><div class="card h-100 border-danger-subtle"><div class="card-header text-danger">Weaknesses</div><ul class="list-group list-group-flush">
+                @foreach (var s in r.Weaknesses) { <li class="list-group-item small">@s</li> }
+            </ul></div></div>
+        </div>
+
+        <div class="card mb-3"><div class="card-header">Recommendations</div><ul class="list-group list-group-flush">
+            @foreach (var s in r.Recommendations) { <li class="list-group-item small">@s</li> }
+        </ul></div>
+
+        <div class="card"><div class="card-header">Question review</div><div class="list-group list-group-flush">
+            @foreach (var q in r.QuestionReviews)
+            {
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="badge bg-primary">@q.Technology</span> <span class="badge bg-secondary">@q.Difficulty</span>
+                            @if (q.IsFollowUp) { <span class="badge bg-warning text-dark">Follow-up</span> }
+                        </div>
+                        <strong>@q.Score.ToString("0.#")/10</strong>
+                    </div>
+                    <div class="small mt-1">@q.Question</div>
+                    <div class="small text-secondary">@q.Feedback</div>
+                    @if (q.MissingTopics.Count > 0) { <div class="small text-danger">Missed: @string.Join(", ", q.MissingTopics)</div> }
+                </div>
+            }
+        </div></div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid InterviewId { get; set; }
+
+    private InterviewReport? _report;
+    private string? _error;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+            if (!Guid.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var candidateId)) { _error = "Please sign in."; return; }
+            _report = await Reports.GetOrGenerateAsync(candidateId, InterviewId);
+            if (_report is null) _error = "Interview not found.";
+        }
+        catch (InvalidOperationException ex) { _error = ex.Message; }
+        finally { _loading = false; }
+    }
+}

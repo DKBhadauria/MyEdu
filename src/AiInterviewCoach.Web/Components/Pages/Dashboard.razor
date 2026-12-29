@@ -1,0 +1,993 @@
+@page "/dashboard"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using System.Security.Claims
+@using AiInterviewCoach.Application.Features.Candidates.DTOs
+@using AiInterviewCoach.Application.Features.Candidates.Queries.GetCandidateProfile
+@using AiInterviewCoach.Application.Features.Candidates.Queries.GetCandidateResume
+@using AiInterviewCoach.Application.Features.Candidates.Commands.UpdateCandidateProfile
+@using AiInterviewCoach.Application.Features.Candidates.Commands.UploadAndAnalyzeResume
+@using AiInterviewCoach.Application.Features.Candidates.Commands.CreateJobDescription
+@using AiInterviewCoach.Application.Features.Candidates.Queries.GetJobDescriptions
+@using AiInterviewCoach.Application.Features.Candidates.Queries.GetSkillGapAnalysis
+@using AiInterviewCoach.Application.Features.Questions.Queries
+@inject AuthenticationStateProvider AuthStateProvider
+@inject GetCandidateProfileQueryHandler GetProfileHandler
+@inject GetCandidateResumeQueryHandler GetResumeHandler
+@inject UpdateCandidateProfileCommandHandler UpdateProfileHandler
+@inject UploadAndAnalyzeResumeCommandHandler UploadResumeHandler
+@inject CreateJobDescriptionCommandHandler CreateJdHandler
+@inject GetJobDescriptionsQueryHandler GetJdsHandler
+@inject GetSkillGapAnalysisQueryHandler GetSkillGapHandler
+@inject GenerateQuestionSetQueryHandler GenerateQuestionsHandler
+@inject AiInterviewCoach.Application.Features.Memory.CandidateMemoryService MemoryService
+@inject AiInterviewCoach.Application.Features.Reports.ReportService ReportsService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Candidate Dashboard - AI Interview Coach</PageTitle>
+
+<div class="container py-4">
+    @if (_isLoading)
+    {
+        <div class="d-flex justify-content-center align-items-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading profile...</span>
+            </div>
+            <span class="ms-3 text-muted">Loading your candidate profile...</span>
+        </div>
+    }
+    else if (_profile is null)
+    {
+        <div class="alert alert-warning" role="alert">
+            <h4 class="alert-heading">Profile Not Found</h4>
+            <p>We could not locate your candidate record. Please log in again.</p>
+            <hr />
+            <a href="/login" class="btn btn-outline-primary">Return to Login</a>
+        </div>
+    }
+    else
+    {
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <div>
+                <h2 class="h3 mb-1">
+                    @(!string.IsNullOrWhiteSpace(_profile.FullName) ? _profile.FullName : "Candidate Profile")
+                </h2>
+                <p class="text-muted mb-0">Manage your verified identity, resume document, and technical skills matrix.</p>
+            </div>
+            <div>
+                <button class="btn btn-outline-primary" @onclick="ToggleEditMode">
+                    <span class="bi @(_isEditing ? "bi-x-lg" : "bi-pencil") me-1"></span>
+                    @(_isEditing ? "Cancel Editing" : "Edit Profile")
+                </button>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_statusMessage))
+        {
+            <div class="alert @(_isStatusError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
+                @_statusMessage
+                <button type="button" class="btn-close" @onclick="() => _statusMessage = null" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row g-4">
+            <!-- Left Column: Identity & Experience Details -->
+            <div class="col-lg-5">
+                <!-- Identity Card -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 d-flex align-items-center">
+                            <span class="bi bi-shield-check text-success me-2"></span>
+                            Identity & Verification
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Verified Login Email</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <code class="fs-6 text-dark">@_profile.VerifiedEmail</code>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Verified</span>
+                            </div>
+                            <small class="text-muted d-block mt-1">Used for passwordless sign-in and session isolation.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Resume Contact Email</label>
+                            @if (!string.IsNullOrWhiteSpace(_profile.ResumeEmail))
+                            {
+                                <div class="d-flex align-items-center gap-2">
+                                    <code class="fs-6 text-dark">@_profile.ResumeEmail</code>
+                                    @if (_profile.ResumeEmail.Equals(_profile.VerifiedEmail, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Matched</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Different</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-muted fst-italic">Not specified yet (extracted on resume upload)</div>
+                            }
+                        </div>
+
+                        <div>
+                            <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Last Active</label>
+                            <div class="text-secondary small">
+                                @(_profile.LastActiveAt?.ToLocalTime().ToString("g") ?? "Just now")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Info / Edit Form -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 d-flex align-items-center">
+                            <span class="bi bi-person-lines-fill text-primary me-2"></span>
+                            Profile Overview
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @if (_isEditing)
+                        {
+                            <form @onsubmit="SaveProfileChanges">
+                                <div class="mb-3">
+                                    <label for="fullName" class="form-label">Full Name</label>
+                                    <input type="text" id="fullName" class="form-control" @bind="_editFullName" placeholder="e.g. Jane Doe" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="experienceYears" class="form-label">Total Experience (Years)</label>
+                                    <input type="number" id="experienceYears" class="form-control" min="0" max="70" @bind="_editExperienceYears" placeholder="e.g. 5" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="resumeEmail" class="form-label">Resume Email</label>
+                                    <input type="email" id="resumeEmail" class="form-control" @bind="_editResumeEmail" placeholder="e.g. jane.doe@example.com" />
+                                    <div class="form-text">Optionally specify the contact email displayed on your resume.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="summary" class="form-label">Professional Summary</label>
+                                    <textarea id="summary" class="form-control" rows="4" @bind="_editSummary" placeholder="Brief summary of your background, architectural focus, and goals..."></textarea>
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary" disabled="@_isSaving">
+                                        @if (_isSaving)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                            <span>Saving...</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Save Changes</span>
+                                        }
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" @onclick="ToggleEditMode" disabled="@_isSaving">Cancel</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Total Experience</label>
+                                <div class="fs-5 fw-semibold text-dark">
+                                    @(_profile.TotalExperienceYears.HasValue ? $"{_profile.TotalExperienceYears.Value} Years" : "Not specified")
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small text-uppercase fw-semibold mb-1">Professional Summary</label>
+                                <p class="text-secondary mb-0" style="white-space: pre-wrap;">
+                                    @(!string.IsNullOrWhiteSpace(_profile.Summary) ? _profile.Summary : "No summary provided yet. Upload your resume or click 'Edit Profile'.")
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Resume Upload & Technical Skills Matrix -->
+            <div class="col-lg-7">
+                <!-- Resume Upload Card -->
+                <div class="card shadow-sm mb-4 border-primary-subtle">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 d-flex align-items-center text-primary">
+                            <span class="bi bi-file-earmark-arrow-up text-primary me-2"></span>
+                            Resume Upload & AI Analysis
+                        </h5>
+                        @if (_currentResume is not null)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Resume Uploaded</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        @if (_currentResume is not null)
+                        {
+                            <div class="p-3 bg-light rounded mb-3 border d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold text-dark">📄 @_currentResume.FileName</div>
+                                    <small class="text-muted">
+                                        Uploaded: @_currentResume.UploadedAt.ToLocalTime().ToString("g") • @((_currentResume.FileSizeBytes / 1024.0).ToString("N0")) KB
+                                    </small>
+                                </div>
+                                <span class="badge bg-primary">Analyzed</span>
+                            </div>
+                        }
+
+                        <p class="text-muted small mb-3">
+                            Upload your resume (PDF or Word .docx format, up to 10MB).
+                            The AI agent extracts your contact email, experience duration, and technical skills matrix.
+                        </p>
+
+                        <div class="mb-3">
+                            <InputFile OnChange="HandleFileSelected" accept=".pdf,.docx" class="form-control" disabled="@_isUploadingResume" />
+                        </div>
+
+                        @if (_selectedFile is not null)
+                        {
+                            <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top">
+                                <div class="small text-secondary">
+                                    Selected: <strong>@_selectedFile.Name</strong> (@((_selectedFile.Size / 1024.0).ToString("N0")) KB)
+                                </div>
+                                <button class="btn btn-primary btn-sm" @onclick="UploadAndAnalyzeSelectedFile" disabled="@_isUploadingResume">
+                                    @if (_isUploadingResume)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        <span>Analyzing with AI...</span>
+                                    }
+                                    else
+                                    {
+                                        <span><i class="bi bi-cpu me-1"></i> Upload & Extract</span>
+                                    }
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Skills Matrix Card -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 d-flex align-items-center">
+                            <span class="bi bi-tools text-info me-2"></span>
+                            Technical Skills Matrix
+                        </h5>
+                        <span class="badge bg-secondary-subtle text-secondary border">@_profile.Skills.Count Skills</span>
+                    </div>
+                    <div class="card-body">
+                        @if (_profile.Skills.Count == 0)
+                        {
+                            <div class="text-center py-4 text-muted">
+                                <div class="fs-4 mb-2">⚡</div>
+                                <p class="mb-1 fw-semibold">No skills recorded yet.</p>
+                                <small>Upload your resume above or add your core technologies manually.</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive mb-4">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Skill</th>
+                                            <th>Experience</th>
+                                            <th>Proficiency Level</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var skill in _profile.Skills)
+                                        {
+                                            <tr>
+                                                <td class="fw-medium">@skill.Name</td>
+                                                <td>@(skill.Years.HasValue ? $"{skill.Years.Value} yr{(skill.Years.Value == 1 ? "" : "s")}" : "—")</td>
+                                                <td>
+                                                    <span class="badge @GetBadgeClassForLevel(skill.Level)">
+                                                        @(string.IsNullOrWhiteSpace(skill.Level) ? "Intermediate" : skill.Level)
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <button class="btn btn-sm btn-outline-danger" title="Remove Skill" @onclick="() => RemoveSkill(skill.Name)">
+                                                        <span class="bi bi-trash"></span>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+
+                        <!-- Add Skill Form -->
+                        <div class="border-top pt-3">
+                            <h6 class="fw-semibold mb-3">Add Skill</h6>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-5">
+                                    <label for="newSkillName" class="form-label small text-muted">Skill Name</label>
+                                    <input type="text" id="newSkillName" class="form-control form-control-sm" placeholder="e.g. C#, .NET, Docker" @bind="_newSkillName" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="newSkillYears" class="form-label small text-muted">Years</label>
+                                    <input type="number" id="newSkillYears" class="form-control form-control-sm" min="0" max="50" placeholder="e.g. 5" @bind="_newSkillYears" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="newSkillLevel" class="form-label small text-muted">Level</label>
+                                    <select id="newSkillLevel" class="form-select form-select-sm" @bind="_newSkillLevel">
+                                        <option value="Beginner">Beginner</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Advanced">Advanced</option>
+                                        <option value="Expert">Expert</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-1">
+                                    <button class="btn btn-sm btn-success w-100" title="Add" @onclick="AddSkill" disabled="@string.IsNullOrWhiteSpace(_newSkillName)">
+                                        <span class="bi bi-plus-lg"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 6: Job Description (JD) Analysis & Skill-Gap Matrix -->
+                <div class="card shadow-sm border-primary-subtle mb-4">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 d-flex align-items-center">
+                            <span class="bi bi-briefcase text-primary me-2"></span>
+                            Job Description (JD) & Skill-Gap Matrix
+                        </h5>
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => _showNewJdForm = !_showNewJdForm">
+                            <span class="bi @(_showNewJdForm ? "bi-dash-lg" : "bi-plus-lg") me-1"></span>
+                            @(_showNewJdForm ? "Close Form" : "Add Target JD")
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        @if (_showNewJdForm)
+                        {
+                            <div class="p-3 bg-light rounded border mb-3">
+                                <h6 class="fw-semibold mb-2">Target Job Description Submission</h6>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-semibold">Job Title *</label>
+                                        <input type="text" class="form-control form-control-sm" placeholder="e.g. Senior .NET Backend Engineer" @bind="_newJdTitle" />
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold">Company (optional)</label>
+                                        <input type="text" class="form-control form-control-sm" placeholder="e.g. Acme Corp" @bind="_newJdCompany" />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Job Description Text *</label>
+                                    <textarea class="form-control form-control-sm" rows="6" placeholder="Paste the complete job description text including roles, responsibilities, and required technical skills..." @bind="_newJdText"></textarea>
+                                </div>
+                                <button class="btn btn-primary btn-sm" disabled="@_isAnalyzingJd" @onclick="SubmitAndAnalyzeJobDescription">
+                                    @if (_isAnalyzingJd)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        <span>Analyzing with AI...</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="bi bi-cpu me-1"></span>
+                                        <span>Analyze JD & Match Skills</span>
+                                    }
+                                </button>
+                            </div>
+                        }
+
+                        @if (_jobDescriptions.Count == 0)
+                        {
+                            <div class="text-center py-4 text-muted">
+                                <div class="fs-2 mb-2">💼</div>
+                                <p class="mb-1 fw-semibold">No target job descriptions analyzed yet</p>
+                                <small>Add a target job description above to evaluate your technical match and generate a skill gap matrix.</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-uppercase text-muted">Select Target Role</label>
+                                <select class="form-select form-select-sm" @onchange="OnSelectedJdChanged">
+                                    @foreach (var jd in _jobDescriptions)
+                                    {
+                                        <option value="@jd.Id" selected="@(_selectedJdId == jd.Id)">
+                                            @jd.Title @(!string.IsNullOrEmpty(jd.Company) ? $"({jd.Company})" : "") - @jd.UploadedAt.ToLocalTime().ToString("MMM dd, yyyy")
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            @if (_selectedSkillGap != null)
+                            {
+                                <!-- Skill Gap Card -->
+                                <div class="border rounded p-3 bg-white">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@_selectedSkillGap.JobTitle</h6>
+                                            <small class="text-muted">Target Role: @(_selectedSkillGap.Role ?? "Technical Specialist")</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge @(_selectedSkillGap.MatchScorePercentage >= 70 ? "bg-success" : _selectedSkillGap.MatchScorePercentage >= 40 ? "bg-warning text-dark" : "bg-danger") fs-6">
+                                                @_selectedSkillGap.MatchScorePercentage% Match
+                                            </span>
+                                            <div class="small text-muted mt-1">
+                                                @(_selectedSkillGap.MeetsExperienceRequirement ? "✓ Experience Met" : $"⚠️ Req: {_selectedSkillGap.MinExperienceYears} yrs")
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Progress bar -->
+                                    <div class="progress mb-3" style="height: 10px;">
+                                        <div class="progress-bar @(_selectedSkillGap.MatchScorePercentage >= 70 ? "bg-success" : _selectedSkillGap.MatchScorePercentage >= 40 ? "bg-warning" : "bg-danger")"
+                                             role="progressbar"
+                                             style="width: @_selectedSkillGap.MatchScorePercentage%"></div>
+                                    </div>
+
+                                    <!-- Matched Skills Section -->
+                                    <div class="mb-3">
+                                        <span class="small fw-bold text-success text-uppercase d-block mb-1">
+                                            ✓ Matched Skills (@_selectedSkillGap.MatchedSkills.Count)
+                                        </span>
+                                        @if (_selectedSkillGap.MatchedSkills.Count == 0)
+                                        {
+                                            <small class="text-muted">No overlapping skills detected yet.</small>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @foreach (var m in _selectedSkillGap.MatchedSkills)
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle" title="@m.Status (@m.CandidateLevel, @m.CandidateYears yrs)">
+                                                        @m.Skill @(m.CandidateYears.HasValue ? $"({m.CandidateYears}y)" : "")
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Missing Skills Section -->
+                                    <div class="mb-3">
+                                        <span class="small fw-bold text-danger text-uppercase d-block mb-1">
+                                            ✕ Skill Gaps to Prepare (@_selectedSkillGap.MissingSkills.Count)
+                                        </span>
+                                        @if (_selectedSkillGap.MissingSkills.Count == 0)
+                                        {
+                                            <small class="text-success">Zero skill gaps! You cover all required technologies.</small>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @foreach (var m in _selectedSkillGap.MissingSkills)
+                                                {
+                                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                                        @m.Skill
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Recommendations -->
+                                    @if (_selectedSkillGap.KeyRecommendations.Count > 0)
+                                    {
+                                        <div class="p-2 bg-light rounded border-start border-4 border-primary">
+                                            <span class="small fw-bold text-dark d-block mb-1">AI Coach Strategy Recommendations:</span>
+                                            <ul class="list-unstyled mb-0 small text-secondary">
+                                                @foreach (var rec in _selectedSkillGap.KeyRecommendations)
+                                                {
+                                                    <li class="mb-1">• @rec</li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Phase 13: performance overview (last five evaluations + reports) -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white"><h5 class="mb-0">📈 Last 5 Evaluations</h5></div>
+                    <div class="card-body">
+                        @if (_memorySnapshot is null || _memorySnapshot.LastFiveEvaluations.Count == 0)
+                        {
+                            <p class="text-secondary small mb-0">No completed interviews yet. Finish an interview to see your trend and readiness here.</p>
+                        }
+                        else
+                        {
+                            var snap = _memorySnapshot;
+                            <div class="row text-center g-2 mb-3">
+                                <div class="col-6 col-md-3"><div class="small text-secondary">Current</div><div class="fs-4">@snap.Trend.Current?.ToString("0.#")</div></div>
+                                <div class="col-6 col-md-3"><div class="small text-secondary">Last @snap.Trend.EvaluationCount average</div><div class="fs-4">@snap.Trend.FiveEvaluationAverage?.ToString("0.#")</div></div>
+                                <div class="col-6 col-md-3"><div class="small text-secondary">Improvement</div><div class="fs-4">@(snap.Trend.ImprovementPercent is { } ip ? $"{(ip >= 0 ? "+" : "")}{ip:0.#}%" : "n/a")</div></div>
+                                <div class="col-6 col-md-3"><div class="small text-secondary">Readiness</div><div class="fs-4">@(_latestReadiness?.ToString("0") ?? "n/a")</div></div>
+                            </div>
+                            <p class="small">@snap.Trend.Message</p>
+                            <div class="table-responsive">
+                                <table class="table table-sm small">
+                                    <thead><tr><th>Date</th><th>Overall</th><th>Technical</th><th>Coding</th><th>Architecture</th><th>Report</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var e in snap.LastFiveEvaluations)
+                                        {
+                                            <tr>
+                                                <td>@e.EvaluationDate.ToString("yyyy-MM-dd")</td>
+                                                <td>@e.OverallScore.ToString("0")</td>
+                                                <td>@(e.TechnicalScore?.ToString("0") ?? "-")</td>
+                                                <td>@(e.CodingScore?.ToString("0") ?? "-")</td>
+                                                <td>@(e.ArchitectureScore?.ToString("0") ?? "-")</td>
+                                                <td><a href="/interview/report/@e.InterviewId">View</a></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (snap.WeakAreas.Count > 0) { <div class="small"><strong>Weak areas:</strong> @string.Join(", ", snap.WeakAreas)</div> }
+                            @if (snap.StrongAreas.Count > 0) { <div class="small"><strong>Strong areas:</strong> @string.Join(", ", snap.StrongAreas)</div> }
+                            @if (snap.Recommendations.Count > 0)
+                            {
+                                <div class="small mt-2"><strong>Recommended focus:</strong></div>
+                                <ul class="small mb-0">@foreach (var rec in snap.Recommendations.Take(3)) { <li>@rec.Text</li> }</ul>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <!-- Phase 7: Question Engine preview -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">🎯 Interview Question Preview</h5>
+                        <a class="btn btn-sm btn-success" href="/interview">Start interview</a>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary small">Questions are selected from your resume skills, their years of experience, and the target JD (if chosen). Nothing is random.</p>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4">
+                                <select class="form-select form-select-sm" @bind="_qMode">
+                                    @foreach (var m in Enum.GetValues<AiInterviewCoach.Domain.Questions.InterviewMode>())
+                                    {
+                                        <option value="@m">@m</option>
+                                    }
+                                </select>
+                            </div>
+                            @if (_qMode == AiInterviewCoach.Domain.Questions.InterviewMode.TechnologyFocus)
+                            {
+                                <div class="col-md-4">
+                                    <input class="form-control form-control-sm" placeholder="e.g. Azure, C#, RAG" @bind="_qTechnology" />
+                                </div>
+                            }
+                            <div class="col-md-auto">
+                                <button class="btn btn-sm btn-primary" @onclick="GenerateQuestionsAsync" disabled="@_isGeneratingQuestions">
+                                    @(_isGeneratingQuestions ? "Generating..." : "Preview questions")
+                                </button>
+                            </div>
+                        </div>
+                        @if (_questionError is not null)
+                        {
+                            <div class="alert alert-warning py-2 small">@_questionError</div>
+                        }
+                        @if (_questionSet is not null)
+                        {
+                            @if (_questionSet.Questions.Count == 0)
+                            {
+                                <p class="text-secondary small">No matching questions. Upload a resume or add skills first.</p>
+                            }
+                            <ol class="small ps-3">
+                                @foreach (var q in _questionSet.Questions)
+                                {
+                                    <li class="mb-2">
+                                        <span class="badge bg-primary">@q.Technology</span>
+                                        <span class="badge bg-secondary">@q.Difficulty</span>
+                                        <span class="badge bg-light text-dark border">@q.Category</span>
+                                        <div>@q.Text</div>
+                                        @if (q.Coding is not null)
+                                        {
+                                            <div class="text-secondary">Example: <code>@q.Coding.ExampleInput</code> → <code>@q.Coding.ExpectedOutput</code></div>
+                                        }
+                                        <div class="text-secondary fst-italic">@q.Reason</div>
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _isLoading = true;
+    private bool _isEditing = false;
+    private bool _isSaving = false;
+    private bool _isUploadingResume = false;
+    private string? _statusMessage;
+    private bool _isStatusError = false;
+
+    private CandidateProfileDto? _profile;
+    private ResumeDto? _currentResume;
+    private Guid _candidateId = Guid.Empty;
+
+    // Phase 6: Job Descriptions & Skill Gap
+    private List<JobDescriptionDto> _jobDescriptions = new();
+    private Guid? _selectedJdId;
+    private SkillGapAnalysisDto? _selectedSkillGap;
+    private bool _showNewJdForm = false;
+    private bool _isAnalyzingJd = false;
+    private string _newJdTitle = string.Empty;
+    private string? _newJdCompany;
+    private string _newJdText = string.Empty;
+
+    // File upload
+    private IBrowserFile? _selectedFile;
+
+    // Edit form fields
+    private string? _editFullName;
+    private int? _editExperienceYears;
+    private string? _editResumeEmail;
+    private string? _editSummary;
+
+    // Add skill fields
+    private string? _newSkillName;
+    private int? _newSkillYears;
+    private string _newSkillLevel = "Intermediate";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            var candidateIdStr = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!string.IsNullOrEmpty(candidateIdStr) && Guid.TryParse(candidateIdStr, out var cid))
+            {
+                _candidateId = cid;
+                _profile = await GetProfileHandler.Handle(new GetCandidateProfileQuery(_candidateId));
+                _currentResume = await GetResumeHandler.Handle(new GetCandidateResumeQuery(_candidateId));
+                await LoadJobDescriptionsAsync();
+                await LoadPerformanceAsync();
+                ResetEditForm();
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Failed to load profile: {ex.Message}";
+            _isStatusError = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        _selectedFile = e.File;
+        _statusMessage = null;
+    }
+
+    private async Task UploadAndAnalyzeSelectedFile()
+    {
+        if (_selectedFile is null || _candidateId == Guid.Empty) return;
+
+        _isUploadingResume = true;
+        _statusMessage = null;
+
+        try
+        {
+            const long maxFileSize = 10 * 1024 * 1024; // 10 MB
+            await using var stream = _selectedFile.OpenReadStream(maxFileSize);
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            var command = new UploadAndAnalyzeResumeCommand(
+                _candidateId,
+                _selectedFile.Name,
+                _selectedFile.ContentType,
+                _selectedFile.Size,
+                memoryStream);
+
+            var result = await UploadResumeHandler.Handle(command);
+            _profile = result.UpdatedProfile;
+            _currentResume = await GetResumeHandler.Handle(new GetCandidateResumeQuery(_candidateId));
+            _selectedFile = null;
+
+            _statusMessage = $"Resume '{result.FileName}' uploaded and analyzed successfully! Extracted {result.Analysis.Skills.Count} skills.";
+            _isStatusError = false;
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Failed to upload and analyze resume: {ex.Message}";
+            _isStatusError = true;
+        }
+        finally
+        {
+            _isUploadingResume = false;
+        }
+    }
+
+    private void ToggleEditMode()
+    {
+        _isEditing = !_isEditing;
+        if (!_isEditing)
+        {
+            ResetEditForm();
+        }
+    }
+
+    private void ResetEditForm()
+    {
+        if (_profile is not null)
+        {
+            _editFullName = _profile.FullName;
+            _editExperienceYears = _profile.TotalExperienceYears;
+            _editResumeEmail = _profile.ResumeEmail;
+            _editSummary = _profile.Summary;
+        }
+    }
+
+    private async Task SaveProfileChanges()
+    {
+        if (_profile is null || _candidateId == Guid.Empty) return;
+
+        _isSaving = true;
+        _statusMessage = null;
+
+        try
+        {
+            var existingSkills = _profile.Skills
+                .Select(s => new SkillInputDto(s.Name, s.Years, s.Level))
+                .ToList();
+
+            var command = new UpdateCandidateProfileCommand(
+                _candidateId,
+                _editFullName,
+                _editExperienceYears,
+                _editSummary,
+                _editResumeEmail,
+                existingSkills);
+
+            _profile = await UpdateProfileHandler.Handle(command);
+            _isEditing = false;
+            _statusMessage = "Profile updated successfully!";
+            _isStatusError = false;
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Error updating profile: {ex.Message}";
+            _isStatusError = true;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task AddSkill()
+    {
+        if (_profile is null || string.IsNullOrWhiteSpace(_newSkillName) || _candidateId == Guid.Empty) return;
+
+        try
+        {
+            var currentSkills = _profile.Skills
+                .Select(s => new SkillInputDto(s.Name, s.Years, s.Level))
+                .ToList();
+
+            currentSkills.Add(new SkillInputDto(_newSkillName.Trim(), _newSkillYears, _newSkillLevel));
+
+            var command = new UpdateCandidateProfileCommand(
+                _candidateId,
+                _profile.FullName,
+                _profile.TotalExperienceYears,
+                _profile.Summary,
+                _profile.ResumeEmail,
+                currentSkills);
+
+            _profile = await UpdateProfileHandler.Handle(command);
+            _newSkillName = string.Empty;
+            _newSkillYears = null;
+            _newSkillLevel = "Intermediate";
+            _statusMessage = "Skill added successfully!";
+            _isStatusError = false;
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Error adding skill: {ex.Message}";
+            _isStatusError = true;
+        }
+    }
+
+    private async Task RemoveSkill(string skillName)
+    {
+        if (_profile is null || _candidateId == Guid.Empty) return;
+
+        try
+        {
+            var updatedSkills = _profile.Skills
+                .Where(s => !s.Name.Equals(skillName, StringComparison.OrdinalIgnoreCase))
+                .Select(s => new SkillInputDto(s.Name, s.Years, s.Level))
+                .ToList();
+
+            var command = new UpdateCandidateProfileCommand(
+                _candidateId,
+                _profile.FullName,
+                _profile.TotalExperienceYears,
+                _profile.Summary,
+                _profile.ResumeEmail,
+                updatedSkills);
+
+            _profile = await UpdateProfileHandler.Handle(command);
+            _statusMessage = $"Skill '{skillName}' removed.";
+            _isStatusError = false;
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Error removing skill: {ex.Message}";
+            _isStatusError = true;
+        }
+    }
+
+    // Phase 7: Question preview
+    private AiInterviewCoach.Domain.Questions.InterviewMode _qMode = AiInterviewCoach.Domain.Questions.InterviewMode.QuickPractice;
+    private string? _qTechnology;
+    private bool _isGeneratingQuestions;
+    private string? _questionError;
+    private QuestionSetDto? _questionSet;
+
+    private async Task GenerateQuestionsAsync()
+    {
+        _isGeneratingQuestions = true;
+        _questionError = null;
+        try
+        {
+            _questionSet = await GenerateQuestionsHandler.HandleAsync(new GenerateQuestionSetQuery(
+                _candidateId, _qMode, _selectedJdId, _qTechnology));
+        }
+        catch (ArgumentException ex) { _questionError = ex.Message; }
+        catch (KeyNotFoundException ex) { _questionError = ex.Message; }
+        finally { _isGeneratingQuestions = false; }
+    }
+
+    // Phase 13: performance overview
+    private AiInterviewCoach.Application.Features.Memory.CandidateMemorySnapshot? _memorySnapshot;
+    private double? _latestReadiness;
+
+    private async Task LoadPerformanceAsync()
+    {
+        try
+        {
+            _memorySnapshot = await MemoryService.GetSnapshotAsync(_candidateId);
+            var reports = await ReportsService.ListAsync(_candidateId, 1);
+            _latestReadiness = reports.FirstOrDefault()?.ReadinessScore;
+        }
+        catch (Exception)
+        {
+            _memorySnapshot = null; // performance overview is optional; the dashboard still works without it
+        }
+    }
+
+    private async Task LoadJobDescriptionsAsync()
+    {
+        if (_candidateId == Guid.Empty) return;
+
+        try
+        {
+            var jds = await GetJdsHandler.HandleAsync(new GetJobDescriptionsQuery(_candidateId));
+            _jobDescriptions = jds.ToList();
+            if (_jobDescriptions.Count > 0)
+            {
+                if (!_selectedJdId.HasValue || !_jobDescriptions.Any(j => j.Id == _selectedJdId.Value))
+                {
+                    _selectedJdId = _jobDescriptions[0].Id;
+                }
+                await LoadSkillGapAsync(_selectedJdId.Value);
+            }
+            else
+            {
+                _selectedJdId = null;
+                _selectedSkillGap = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Failed to load job descriptions: {ex.Message}";
+            _isStatusError = true;
+        }
+    }
+
+    private async Task OnSelectedJdChanged(ChangeEventArgs e)
+    {
+        if (e.Value is string str && Guid.TryParse(str, out var id))
+        {
+            _selectedJdId = id;
+            await LoadSkillGapAsync(id);
+        }
+    }
+
+    private async Task LoadSkillGapAsync(Guid jdId)
+    {
+        try
+        {
+            _selectedSkillGap = await GetSkillGapHandler.HandleAsync(new GetSkillGapAnalysisQuery(_candidateId, jdId));
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Failed to compute skill gap: {ex.Message}";
+            _isStatusError = true;
+        }
+    }
+
+    private async Task SubmitAndAnalyzeJobDescription()
+    {
+        if (_candidateId == Guid.Empty) return;
+
+        if (string.IsNullOrWhiteSpace(_newJdTitle))
+        {
+            _statusMessage = "Please provide a job title.";
+            _isStatusError = true;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_newJdText))
+        {
+            _statusMessage = "Please paste the job description text.";
+            _isStatusError = true;
+            return;
+        }
+
+        _isAnalyzingJd = true;
+        _statusMessage = null;
+
+        try
+        {
+            var command = new CreateJobDescriptionCommand(_candidateId, _newJdTitle, _newJdCompany, _newJdText);
+            var created = await CreateJdHandler.HandleAsync(command);
+
+            _newJdTitle = string.Empty;
+            _newJdCompany = null;
+            _newJdText = string.Empty;
+            _showNewJdForm = false;
+
+            _statusMessage = $"Job description '{created.Title}' analyzed successfully with {created.RequiredSkills.Count} required skills!";
+            _isStatusError = false;
+
+            await LoadJobDescriptionsAsync();
+            if (_jobDescriptions.Any(j => j.Id == created.Id))
+            {
+                _selectedJdId = created.Id;
+                await LoadSkillGapAsync(created.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Failed to analyze job description: {ex.Message}";
+            _isStatusError = true;
+        }
+        finally
+        {
+            _isAnalyzingJd = false;
+        }
+    }
+
+    private static string GetBadgeClassForLevel(string? level) => level?.ToLowerInvariant() switch
+    {
+        "expert" => "bg-success text-white",
+        "advanced" => "bg-primary text-white",
+        "beginner" => "bg-secondary text-white",
+        _ => "bg-info text-dark"
+    };
+}

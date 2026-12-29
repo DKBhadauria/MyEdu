@@ -1,0 +1,213 @@
+@page "/interview"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using System.Security.Claims
+@using AiInterviewCoach.Application.Features.Interviews
+@using AiInterviewCoach.Application.Features.Interviews.Agent
+@using AiInterviewCoach.Application.Features.Interviews.Programming
+@using AiInterviewCoach.Domain.Questions
+@inject AuthenticationStateProvider AuthStateProvider
+@inject InterviewCoachAgent Agent
+
+<PageTitle>Live Interview - AI Interview Coach</PageTitle>
+
+<div class="container py-4" style="max-width: 860px;">
+    <h3 class="mb-3">AI Technical Interview Coach</h3>
+
+    @if (_error is not null)
+    {
+        <div class="alert alert-warning">@_error</div>
+    }
+
+    @if (_state is null)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-secondary">Questions are chosen from your resume skills and experience.</p>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small">Mode</label>
+                        <select class="form-select" @bind="_mode">
+                            @foreach (var m in Enum.GetValues<InterviewMode>())
+                            {
+                                <option value="@m">@m</option>
+                            }
+                        </select>
+                    </div>
+                    @if (_mode == InterviewMode.TechnologyFocus)
+                    {
+                        <div class="col-md-4">
+                            <label class="form-label small">Technology</label>
+                            <input class="form-control" @bind="_technology" placeholder="e.g. Azure" />
+                        </div>
+                    }
+                    <div class="col-md-auto">
+                        <button class="btn btn-primary" @onclick="StartAsync" disabled="@_busy">@(_busy ? "Starting..." : "Start interview")</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between small text-secondary mb-2">
+            <span>Mode: @_state.Mode</span>
+            <span>Progress: @_state.AnsweredQuestions of @_state.PlannedQuestions</span>
+        </div>
+
+        @foreach (var i in _state.Insights)
+        {
+            <div class="alert alert-info py-2 small">@i</div>
+        }
+
+        @if (_lastEvaluation is not null)
+        {
+            <div class="card mb-3 border-success-subtle">
+                <div class="card-body">
+                    <h6>Score: @_lastEvaluation.Score.ToString("0.#")/10 <span class="badge bg-light text-dark border">@_lastEvaluation.EvaluatedBy</span></h6>
+                    @if (_lastEvaluation.StudyReferences is { Count: > 0 } refs)
+                    {
+                        <div class="small fw-semibold mt-2">Study material</div>
+                        <ul class="small">
+                            @foreach (var r in refs)
+                            {
+                                <li>
+                                    <strong>@r.DocumentName</strong>@(r.Section is null ? "" : " › " + r.Section)@(r.PageNumber is null ? "" : $" (p. {r.PageNumber})")
+                                    <div class="text-secondary">@r.Snippet</div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (_lastEvaluation.Programming is { } p)
+                    {
+                        <div class="small mb-2">
+                            <span class="badge bg-light text-dark border">Correctness @p.Correctness.ToString("0.#")/10</span>
+                            <span class="badge bg-light text-dark border">Code quality @p.CodeQuality.ToString("0.#")/10</span>
+                            <span class="badge bg-light text-dark border">Time @p.TimeComplexity</span>
+                            <span class="badge bg-light text-dark border">Space @p.SpaceComplexity</span>
+                        </div>
+                        @if (p.EdgeCasesHandled.Count > 0) { <div class="small text-success">Edge cases handled: @string.Join(", ", p.EdgeCasesHandled)</div> }
+                        @if (p.EdgeCasesMissing.Count > 0) { <div class="small text-danger">Edge cases missing: @string.Join(", ", p.EdgeCasesMissing)</div> }
+                        @if (!string.IsNullOrWhiteSpace(p.SuggestedImprovement)) { <div class="small mt-1"><strong>Suggested improvement:</strong> @p.SuggestedImprovement</div> }
+                        <div class="small text-secondary mt-1">Static / AI review only: your code was not executed.</div>
+                    }
+                    @if (_lastEvaluation.Strengths.Count > 0)
+                    {
+                        <div class="small fw-semibold text-success">Strengths</div>
+                        <ul class="small">@foreach (var s in _lastEvaluation.Strengths) { <li>@s</li> }</ul>
+                    }
+                    @if (_lastEvaluation.Improvements.Count > 0)
+                    {
+                        <div class="small fw-semibold text-danger">Needs improvement</div>
+                        <ul class="small">@foreach (var s in _lastEvaluation.Improvements) { <li>@s</li> }</ul>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (_state.Status == "Completed")
+        {
+            <div class="alert alert-success">
+                Interview complete. Overall score: <strong>@_state.OverallScore?.ToString("0.#")/100</strong>.
+            </div>
+            <a class="btn btn-primary me-2" href="/interview/report/@_state.SessionId">View full report</a>
+            <button class="btn btn-outline-primary" @onclick="Reset">Start another</button>
+        }
+        else if (_state.CurrentQuestion is { } q)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="badge bg-primary">@q.Technology</span>
+                        <span class="badge bg-secondary">@q.Difficulty</span>
+                        <span class="badge bg-light text-dark border">@q.Category</span>
+                        @if (q.IsFollowUp) { <span class="badge bg-warning text-dark">Follow-up</span> }
+                    </div>
+                    <p class="fs-5">@q.Text</p>
+                    @if (q.IsCoding)
+                    {
+                        @if (q.Coding is { } c)
+                        {
+                            <div class="small bg-light border rounded p-2 mb-2">
+                                <div><strong>Example input:</strong> <code>@c.ExampleInput</code></div>
+                                <div><strong>Expected output:</strong> <code>@c.ExpectedOutput</code></div>
+                                @if (!string.IsNullOrWhiteSpace(c.Constraints)) { <div><strong>Constraints:</strong> @c.Constraints</div> }
+                            </div>
+                        }
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small mb-0">Your code</label>
+                            <select class="form-select form-select-sm w-auto" @bind="_language">
+                                @foreach (var l in ProgrammingLimits.SupportedLanguages) { <option value="@l">@l</option> }
+                            </select>
+                        </div>
+                        <textarea class="form-control font-monospace mb-1" style="tab-size:4" rows="14" spellcheck="false" maxlength="@ProgrammingLimits.MaxCodeLength"
+                                  @bind="_answer" @bind:event="oninput" placeholder="// write your solution here"></textarea>
+                        <div class="small text-secondary mb-2">Your code is reviewed by AI / static analysis and is never executed.</div>
+                    }
+                    else
+                    {
+                        <textarea class="form-control mb-2" rows="7" maxlength="@InterviewCoachAgent.MaxAnswerLength" @bind="_answer" @bind:event="oninput" placeholder="Type your answer..."></textarea>
+                    }
+                    <button class="btn btn-primary" @onclick="SubmitAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_answer))">
+                        @(_busy ? "Evaluating..." : "Submit answer")
+                    </button>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private Guid _candidateId;
+    private InterviewMode _mode = InterviewMode.QuickPractice;
+    private string? _technology;
+    private InterviewStateDto? _state;
+    private AnswerEvaluationResult? _lastEvaluation;
+    private string _answer = string.Empty;
+    private string _language = "csharp";
+    private string? _error;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+        Guid.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out _candidateId);
+    }
+
+    private async Task StartAsync()
+    {
+        await RunAsync(async () =>
+        {
+            _state = await Agent.StartInterviewAsync(_candidateId, new StartInterviewRequest(_mode, null, _technology));
+            _lastEvaluation = null;
+            _answer = _state?.CurrentQuestion?.Coding?.StarterCode ?? string.Empty;
+        });
+    }
+
+    private async Task SubmitAsync()
+    {
+        await RunAsync(async () =>
+        {
+            var coding = _state!.CurrentQuestion?.IsCoding == true;
+            var result = await Agent.SubmitAnswerAsync(_candidateId, _state!.SessionId, _answer, default, coding ? _language : null);
+            if (result is null) { _error = "Interview not found."; return; }
+            _lastEvaluation = result.Evaluation;
+            _state = result.State;
+            _answer = _state?.CurrentQuestion?.Coding?.StarterCode ?? string.Empty;
+        });
+    }
+
+    private void Reset() { _state = null; _lastEvaluation = null; }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        _busy = true;
+        _error = null;
+        try { await action(); }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or KeyNotFoundException or AgentGuardrailException)
+        {
+            _error = ex.Message;
+        }
+        finally { _busy = false; }
+    }
+}

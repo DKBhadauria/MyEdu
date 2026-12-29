@@ -1,0 +1,71 @@
+@page "/"
+@using AiInterviewCoach.Web.Components.Layout
+
+<PageTitle>AI Technical Interview Coach</PageTitle>
+
+<div class="hero-section py-5 text-center">
+    <div class="container">
+        <div class="mb-4">
+            <span class="display-1" aria-hidden="true">🎯</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-3">AI Technical Interview Coach</h1>
+        <p class="lead text-muted mb-4">
+            Upload your resume and job description. Our AI agent will conduct a personalized
+            technical interview, evaluate your answers, and help you identify gaps and improve.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/login" class="btn btn-primary btn-lg px-4">
+                Get Started
+            </a>
+            <a href="/about" class="btn btn-outline-secondary btn-lg px-4">
+                Learn More
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="feature-card p-4 border rounded-3 h-100">
+                <div class="fs-1 mb-3">📄</div>
+                <h3 class="h5 fw-semibold">Resume & JD Analysis</h3>
+                <p class="text-muted small">
+                    Upload your resume and the job description. The AI extracts your skills,
+                    experience, and maps them to JD requirements.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card p-4 border rounded-3 h-100">
+                <div class="fs-1 mb-3">🤖</div>
+                <h3 class="h5 fw-semibold">Adaptive AI Interview</h3>
+                <p class="text-muted small">
+                    The AI agent selects questions based on your actual experience — technical,
+                    coding, system design, and architecture rounds.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card p-4 border rounded-3 h-100">
+                <div class="fs-1 mb-3">📈</div>
+                <h3 class="h5 fw-semibold">Performance Tracking</h3>
+                <p class="text-muted small">
+                    Track your last 5 evaluations, see trends, identify weak areas, and get
+                    personalized recommendations to improve.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="alert alert-info d-flex align-items-center" role="alert">
+        <span class="me-2">ℹ️</span>
+        <div>
+            <strong>Development Mode:</strong>
+            Login uses the email address from your uploaded resume (format validation only).
+            No password or OTP required in this mode.
+        </div>
+    </div>
+</div>

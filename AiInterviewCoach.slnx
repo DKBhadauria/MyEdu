@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiInterviewCoach.Application/AiInterviewCoach.Application.csproj" />
+    <Project Path="src/AiInterviewCoach.Domain/AiInterviewCoach.Domain.csproj" />
+    <Project Path="src/AiInterviewCoach.Infrastructure/AiInterviewCoach.Infrastructure.csproj" />
+    <Project Path="src/AiInterviewCoach.Web/AiInterviewCoach.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiInterviewCoach.EndToEndTests/AiInterviewCoach.EndToEndTests.csproj" />
+    <Project Path="tests/AiInterviewCoach.IntegrationTests/AiInterviewCoach.IntegrationTests.csproj" />
+    <Project Path="tests/AiInterviewCoach.UnitTests/AiInterviewCoach.UnitTests.csproj" />
+  </Folder>
+</Solution>
