@@ -1,0 +1,101 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\NOUS_DK\\POCs\\MedicalAI\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{0AB171A2-4213-4D42-AE16-6F5723C7AC58}|MedicalAI.Backend\\MedicalAI.Backend.csproj|c:\\nous_dk\\pocs\\medicalai\\medicalai.backend\\services\\geminiservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0AB171A2-4213-4D42-AE16-6F5723C7AC58}|MedicalAI.Backend\\MedicalAI.Backend.csproj|solutionrelative:medicalai.backend\\services\\geminiservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{430483B5-BC4E-4A0F-A342-F7510F9D946D}|MedicalAI.MCP\\MedicalAI.MCP.csproj|c:\\nous_dk\\pocs\\medicalai\\medicalai.mcp\\services\\analyticsservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{430483B5-BC4E-4A0F-A342-F7510F9D946D}|MedicalAI.MCP\\MedicalAI.MCP.csproj|solutionrelative:medicalai.mcp\\services\\analyticsservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{430483B5-BC4E-4A0F-A342-F7510F9D946D}|MedicalAI.MCP\\MedicalAI.MCP.csproj|c:\\nous_dk\\pocs\\medicalai\\medicalai.mcp\\analyticsmcpserver.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{430483B5-BC4E-4A0F-A342-F7510F9D946D}|MedicalAI.MCP\\MedicalAI.MCP.csproj|solutionrelative:medicalai.mcp\\analyticsmcpserver.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{430483B5-BC4E-4A0F-A342-F7510F9D946D}|MedicalAI.MCP\\MedicalAI.MCP.csproj|c:\\nous_dk\\pocs\\medicalai\\medicalai.mcp\\tools\\analyticstool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{430483B5-BC4E-4A0F-A342-F7510F9D946D}|MedicalAI.MCP\\MedicalAI.MCP.csproj|solutionrelative:medicalai.mcp\\tools\\analyticstool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0AB171A2-4213-4D42-AE16-6F5723C7AC58}|MedicalAI.Backend\\MedicalAI.Backend.csproj|c:\\nous_dk\\pocs\\medicalai\\medicalai.backend\\controllers\\medicalcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0AB171A2-4213-4D42-AE16-6F5723C7AC58}|MedicalAI.Backend\\MedicalAI.Backend.csproj|solutionrelative:medicalai.backend\\controllers\\medicalcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AnalyticsMcpServer.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.MCP\\AnalyticsMcpServer.cs",
+              "RelativeDocumentMoniker": "MedicalAI.MCP\\AnalyticsMcpServer.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.MCP\\AnalyticsMcpServer.cs",
+              "RelativeToolTip": "MedicalAI.MCP\\AnalyticsMcpServer.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAAAA0AAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-28T05:50:51.558Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "GeminiService.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.Backend\\Services\\GeminiService.cs",
+              "RelativeDocumentMoniker": "MedicalAI.Backend\\Services\\GeminiService.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.Backend\\Services\\GeminiService.cs",
+              "RelativeToolTip": "MedicalAI.Backend\\Services\\GeminiService.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAAF8BAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-22T09:53:57.194Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "MedicalController.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.Backend\\Controllers\\MedicalController.cs",
+              "RelativeDocumentMoniker": "MedicalAI.Backend\\Controllers\\MedicalController.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.Backend\\Controllers\\MedicalController.cs",
+              "RelativeToolTip": "MedicalAI.Backend\\Controllers\\MedicalController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACsAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-22T09:53:31.791Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AnalyticsTool.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.MCP\\Tools\\AnalyticsTool.cs",
+              "RelativeDocumentMoniker": "MedicalAI.MCP\\Tools\\AnalyticsTool.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.MCP\\Tools\\AnalyticsTool.cs",
+              "RelativeToolTip": "MedicalAI.MCP\\Tools\\AnalyticsTool.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-17T07:44:10.23Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AnalyticsService.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.MCP\\Services\\AnalyticsService.cs",
+              "RelativeDocumentMoniker": "MedicalAI.MCP\\Services\\AnalyticsService.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\MedicalAI\\MedicalAI.MCP\\Services\\AnalyticsService.cs",
+              "RelativeToolTip": "MedicalAI.MCP\\Services\\AnalyticsService.cs",
+              "ViewState": "AgIAAB0AAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-17T07:43:44.479Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

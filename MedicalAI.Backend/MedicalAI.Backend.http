@@ -1,0 +1,6 @@
+@MedicalAI.Backend_HostAddress = http://localhost:5294
+
+GET {{MedicalAI.Backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

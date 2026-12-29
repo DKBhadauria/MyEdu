@@ -1,0 +1,354 @@
+@page "/medical-training"
+@rendermode InteractiveServer
+@using MedicalAI.Frontend.Models
+@using Markdig
+@using Microsoft.AspNetCore.Components
+@using System.Text.Json
+@inject HttpClient Http
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6">
+
+    <MudText Typo="Typo.h3" GutterBottom="true" Style="padding-top: 16px">
+        AI Medical Training Platform
+    </MudText>
+<MudButton Variant="Variant.Outlined"
+           Color="MudBlazor.Color.Secondary"
+           Href="/analytics"
+           StartIcon="@Icons.Material.Filled.Analytics"
+           Class="mb-4">
+    View Analytics Dashboard
+</MudButton>
+
+    <MudText Typo="Typo.h5"
+             Color="Color.Secondary"
+             Class="mb-6">
+        Multi-Agent AI Healthcare Training System
+    </MudText>
+
+    <MudPaper Class="pa-6 mb-6">
+
+        <MudButton Disabled="@isLoading" Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Size="Size.Large"
+                   OnClick="GenerateTrainingSession">
+            GENERATE TRAINING SESSION
+        </MudButton>
+
+    </MudPaper>
+
+    @if (isLoading)
+    {
+        <MudProgressCircular Indeterminate="true"
+                             Color="Color.Primary"
+                             Size="Size.Large" />
+    }
+
+    @* @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <MudAlert Severity="Severity.Error"
+                  Class="mb-4">
+            @errorMessage
+        </MudAlert>
+    } *@
+
+    @if (workflowResponse != null)
+{
+    <MudExpansionPanels MultiExpansion="true">
+
+        <!-- Medical Case -->
+
+        <MudExpansionPanel Text="🏥 Medical Case"
+                           Expanded="true">
+
+            <div class="markdown-content">
+                @RenderMarkdown(workflowResponse.MedicalCase)
+            </div>
+
+        </MudExpansionPanel>
+
+        <!-- Questions -->
+        @if (workflowResponse?.Questions != null &&
+     workflowResponse.Questions.Any())
+     {
+            <MudExpansionPanel Text="❓ Clinical Questions"
+                               Expanded="true">
+                <div class="markdown-content">
+                    @foreach (var question in workflowResponse.Questions)
+                        {
+                            <MudPaper Class="pa-4 mb-4">
+                            
+                                <MudText Typo="Typo.h6" Class="mb-2">
+                                    Clinical Question : 
+                                </MudText>
+
+                                <MudText>
+                                    @question
+                                </MudText>
+
+                            </MudPaper>
+                        }                
+                </div>
+            </MudExpansionPanel>
+        }
+
+        <!-- User Answers -->
+        @if (workflowResponse!.Questions.Any())
+        {
+            <MudPaper Class="pa-4 mt-4">        
+                <MudText Typo="Typo.h5" Class="mb-4">
+                    ✍️ Your Clinical Answers
+                </MudText>
+
+                     @if (workflowResponse != null &&
+                        workflowResponse.Questions != null &&
+                        workflowResponse.Questions.Any())
+                    {
+                        @for (int i = 0; i < workflowResponse.Questions.Count; i++)
+                        {
+                            var index = i;
+
+                            <MudPaper Class="pa-4 mb-4">
+
+                                <MudText Typo="Typo.h6" Class="mb-2">
+                                    Question @(index + 1)
+                                </MudText>
+
+                                <MudText Class="mb-4">
+                                    @workflowResponse.Questions[index]
+                                </MudText>
+
+                                <MudTextField T="string"
+                                            Label="Your Answer"
+                                            Lines="4"
+                                            Variant="Variant.Outlined"
+                                            Immediate="true"
+                                            @bind-Value="UserAnswers[index]" />
+
+                            </MudPaper>
+                        }
+                    }
+
+                        <MudButton Disabled="@isSubmittingAnswers" Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   OnClick="SubmitAnswers">
+                            @if (isSubmittingAnswers)
+                             {
+                                 <MudProgressCircular
+                                     Indeterminate="true"
+                                     Size="Size.Small"
+                                     Class="mr-2" />
+
+                                 <span>Evaluating...</span>
+                             }
+                             else
+                             {
+                                 <span>Submit Answers</span>
+                             }
+                        </MudButton>
+
+                </MudPaper>
+        }
+
+    @if (!string.IsNullOrWhiteSpace(workflowResponse.Evaluation))
+    {        
+            <!-- Evaluation -->
+            <MudExpansionPanel Text="📊 AI Evaluation"
+                           Expanded="true">
+                <MudChip T="string" Color="Color.Success"
+                         Variant="Variant.Filled"
+                         Class="mb-4">
+                    AI Assessment Completed
+                </MudChip>
+                <div class="markdown-content">
+                    @RenderMarkdown(workflowResponse.Evaluation)
+                </div>
+            </MudExpansionPanel>
+
+            <!-- Tutor -->
+            <MudExpansionPanel Text="🧠 Tutor Guidance">
+                <MudChip T="string" Color="Color.Info"
+                         Variant="Variant.Filled"
+                         Class="mb-4">    
+                    Learning Assistant
+                </MudChip>
+                <div class="markdown-content">
+                    @RenderMarkdown(workflowResponse.TutorGuidance)
+                </div>
+            </MudExpansionPanel>
+
+            <!-- Supervisor -->
+            <MudExpansionPanel Text="👨‍⚕️ Supervisor Review">
+                <MudChip T="string" Color="Color.Warning"
+                         Variant="Variant.Filled"
+                         Class="mb-4">
+                    Workflow Supervisor
+                </MudChip>
+                @* <div class="markdown-content">
+                    @RenderMarkdown(workflowResponse.SupervisorReview)
+                </div> *@
+                
+                    <MudChip T="string" Color="Color.Error">
+                        Score: @workflowResponse.SupervisorReview.Score
+                    </MudChip>
+
+                    <MudText>
+                        Weakness:
+                        @workflowResponse.SupervisorReview.Weakness
+                    </MudText>
+
+                    <MudText>
+                        Specialty:
+                        @workflowResponse.SupervisorReview.Specialty
+                    </MudText>
+
+                <MudChip T="string" Color="Color.Success"
+                         Variant="Variant.Filled"
+                         Class="mb-4">
+                    🧠 AI Learning Recommendation
+                </MudChip>
+
+                    <MudPaper Class="pa-4 mt-4">
+                        Difficulty:
+                        @workflowResponse.SupervisorReview.Difficulty
+                    </MudPaper>
+
+                    <MudPaper Class="pa-4 mt-4">
+                        Improvement Area:
+                        @workflowResponse.SupervisorReview.ImprovementArea
+                    </MudPaper>
+
+                    <MudPaper Class="pa-4 mt-4">
+                        Recommended Next Case:
+                        @workflowResponse.SupervisorReview.RecommendedNextCase
+                    </MudPaper>  
+                                      
+                    <MudPaper Class="pa-4 mt-4">
+                        Supervisor Review:
+                        @workflowResponse.SupervisorReview.SupervisorReview
+                    </MudPaper>
+            </MudExpansionPanel>
+    }
+    </MudExpansionPanels>
+}
+
+</MudContainer>
+
+@code {
+    private string errorMessage = string.Empty;
+    private bool isLoading;
+    private FullWorkflowResponse? workflowResponse;   
+    private bool isSubmittingAnswers = false;
+   
+private List<string> UserAnswers = new();
+
+    private async Task GenerateTrainingSession()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = string.Empty;
+    
+            var response = await Http.PostAsync(
+                "http://localhost:5678/webhook/medical-training",
+                null);
+    
+            var rawResponse =
+                await response.Content.ReadAsStringAsync();
+    
+           // Console.WriteLine(rawResponse);
+            errorMessage =
+                $"RAW RESPONSE: {rawResponse}";
+
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = rawResponse;
+                return;
+            }
+    
+            workflowResponse =
+                JsonSerializer.Deserialize<FullWorkflowResponse>(
+                    rawResponse,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                if (workflowResponse == null)
+                    {
+                        errorMessage = "Workflow response is null";
+                        return;
+                    }
+                    
+            UserAnswers =
+            Enumerable.Repeat(
+                "",
+                workflowResponse!.Questions.Count)
+            .ToList();
+
+            Console.WriteLine("SUCCESS");
+            //Console.WriteLine("QUESTION COUNT: " + workflowResponse.Questions.Count);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.ToString();
+        }
+        finally
+        {
+            isLoading = false;
+            //StateHasChanged();
+        }
+    }
+
+    private MarkupString RenderMarkdown(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return new MarkupString("");
+
+        var html = Markdown.ToHtml(content);
+
+        return new MarkupString(html);
+    }
+
+  private async Task SubmitAnswers()
+    {
+        try
+        {
+            isSubmittingAnswers = true;
+            StateHasChanged();
+            var request = new
+            {
+                medicalCase = workflowResponse!.MedicalCase,
+                questions = workflowResponse.Questions,
+                userAnswers = UserAnswers
+            };
+
+            var response = await Http.PostAsJsonAsync(
+                "http://localhost:5678/webhook/evaluate-session",
+                request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = $"Evaluation failed: {response.StatusCode}";
+                return;
+            }
+
+            var result =
+                await response.Content.ReadFromJsonAsync<EvaluationResponse>();
+
+            workflowResponse.Evaluation = result!.Evaluation;
+            workflowResponse.TutorGuidance = result.TutorGuidance;
+            workflowResponse.SupervisorReview = result.SupervisorReview;
+            workflowResponse.SemanticMemory = result.SemanticMemory;
+            Console.WriteLine($"SupervisorReview: {result.SupervisorReview.Weakness}");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isSubmittingAnswers = false;
+        }
+    }
+
+}

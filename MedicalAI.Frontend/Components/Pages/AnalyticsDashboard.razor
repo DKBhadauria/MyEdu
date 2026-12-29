@@ -1,0 +1,131 @@
+@page "/analytics"
+
+
+@using MedicalAI.Frontend.Models
+@inject HttpClient Http
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-6">
+
+    <MudText Typo="Typo.h3" GutterBottom="true" Style="padding-top: 16px">
+        📊 AI Learning Analytics Dashboard
+    </MudText>
+
+<MudButton Variant="Variant.Filled"
+           Color="MudBlazor.Color.Primary"
+           Href="/medical-training"
+           StartIcon="@Icons.Material.Filled.PlayArrow"
+           Class="mb-6">
+
+    Start AI Training Session
+
+</MudButton>
+
+    <MudGrid>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6">
+                    Average Score
+                </MudText>
+
+                <MudText Typo="Typo.h3" Color="MudBlazor.Color.Primary">
+                    @averageScore
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6">
+                    Total Sessions
+                </MudText>
+
+                <MudText Typo="Typo.h3" Color="MudBlazor.Color.Success">
+                    @records.Count
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6">
+                    Most Common Weakness
+                </MudText>
+
+                <MudText Typo="Typo.h5" Color="MudBlazor.Color.Error">
+                    @topWeakness
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+    </MudGrid>
+
+    <MudPaper Class="pa-4 mt-6">
+
+        <MudText Typo="Typo.h5" GutterBottom="true">
+            📈 Improvement Trend
+        </MudText>
+
+          <MudChart ChartType="ChartType.Line"
+          ChartSeries="@chartSeries"
+          XAxisLabels="@xAxisLabels"
+          Width="100%"
+          Height="350px" />
+
+    </MudPaper>
+
+</MudContainer>
+
+@code {
+
+    private List<ChartSeries<double>> chartSeries =
+    new();
+
+    private string[] xAxisLabels = Array.Empty<string>();
+    private List<AnalyticsRecord> records = new();
+
+    private double averageScore;
+
+    private string topWeakness = "N/A";
+
+    protected override async Task OnInitializedAsync()
+    {
+        records =
+            await Http.GetFromJsonAsync<List<AnalyticsRecord>>(
+                "http://localhost:5294/api/analytics/all")
+            ?? new();
+
+            foreach (var item in records)
+    {
+        Console.WriteLine($"date: {item.CreatedAt}");
+        Console.WriteLine($"score: {item.Score}");
+    }
+
+        if (records.Any())
+        {
+            chartSeries = new List<ChartSeries<double>>
+{
+    new ChartSeries<double>
+    {
+        Name = "Scores",
+        Data = records.Select(x => (double)x.Score).ToArray()
+    }
+};
+
+xAxisLabels =
+    records.Select(x => x.CreatedAt.ToString("MM-dd"))
+           .ToArray();
+
+           
+            averageScore =
+                Math.Round(records.Average(x => x.Score), 1);
+
+            topWeakness =
+                records.GroupBy(x => x.Weakness)
+                       .OrderByDescending(x => x.Count())
+                       .First()
+                       .Key;
+        }
+         StateHasChanged();
+    }
+}

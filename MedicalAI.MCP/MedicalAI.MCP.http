@@ -1,0 +1,6 @@
+@MedicalAI.MCP_HostAddress = http://localhost:5028
+
+GET {{MedicalAI.MCP_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

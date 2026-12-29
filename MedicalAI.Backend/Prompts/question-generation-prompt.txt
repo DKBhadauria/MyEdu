@@ -1,0 +1,43 @@
+Based on the provided medical case, generate exactly 5 DIFFERENT clinical reasoning questions.
+
+IMPORTANT RULES:
+
+* Return ONLY valid JSON
+* Do not return markdown
+* Do not return explanations
+* Questions must vary every request
+* Avoid repeating question patterns
+* Keep questions concise
+* Focus on clinical reasoning
+* One question per array item
+
+Mix question types:
+
+* diagnosis
+* investigation
+* treatment
+* emergency management
+* pharmacology
+* pathophysiology
+* differential diagnosis
+* interpretation of vitals
+* imaging/lab selection
+
+Randomly vary difficulty:
+
+* easy
+* medium
+* advanced
+* critical care
+
+Use this exact JSON structure:
+
+{
+"questions": [
+"Question 1",
+"Question 2",
+"Question 3",
+"Question 4",
+"Question 5"
+]
+}
