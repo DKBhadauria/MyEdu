@@ -1,0 +1,101 @@
+﻿@page "/"
+@using DevAssistant.Application.Abstractions
+@using DevAssistant.Application.Models
+@inject IOllamaHealthCheckService OllamaHealthCheckService
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>Development Assistant</h1>
+
+<p>Local AI Development Assistant Dashboard</p>
+
+<hr />
+
+<h3>Ollama Service Status</h3>
+
+@if (_isLoading)
+{
+    <p>Checking Ollama connection...</p>
+}
+else if (_healthResult is not null)
+{
+    <div class="card p-3 mb-3">
+        <p>
+            <strong>Server Status:</strong>
+
+            @if (_healthResult.IsReachable)
+            {
+                <span class="text-success">Connected</span>
+            }
+            else
+            {
+                <span class="text-danger">Unavailable</span>
+            }
+        </p>
+
+        <p>
+            <strong>Configured Model:</strong>
+            @_healthResult.ConfiguredModel
+        </p>
+
+        <p>
+            <strong>Model Availability:</strong>
+
+            @if (_healthResult.ModelAvailable)
+            {
+                <span class="text-success">Available</span>
+            }
+            else
+            {
+                <span class="text-danger">Not Available</span>
+            }
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            @_healthResult.Status
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(_healthResult.Error))
+        {
+            <p class="text-danger">
+                @_healthResult.Error
+            </p>
+        }
+    </div>
+}
+else
+{
+    <p class="text-danger">Unable to retrieve Ollama status.</p>
+}
+
+<button class="btn btn-primary"
+        @onclick="RefreshStatusAsync"
+        disabled="@_isLoading">
+    Refresh Status
+</button>
+
+@code {
+    private OllamaHealthResult? _healthResult;
+    private bool _isLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshStatusAsync();
+    }
+
+    private async Task RefreshStatusAsync()
+    {
+        _isLoading = true;
+
+        try
+        {
+            _healthResult =
+                await OllamaHealthCheckService.CheckAsync();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}
