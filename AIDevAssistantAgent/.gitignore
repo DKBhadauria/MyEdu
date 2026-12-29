@@ -496,3 +496,7 @@ appsettings.*.Local.json
 # Local logs and generated artifacts
 /logs/
 /artifacts/
+
+# DevAssistant: never commit a Git credentials file, wherever it is placed
+git-credentials.txt
+*.credentials.txt

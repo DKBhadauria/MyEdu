@@ -21,6 +21,9 @@ public class DevAssistantDbContext : DbContext
 
     public DbSet<AgentRunStep> AgentRunSteps => Set<AgentRunStep>();
 
+    public DbSet<GitPublishOperation> GitPublishOperations
+        => Set<GitPublishOperation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -182,6 +185,58 @@ public class DevAssistantDbContext : DbContext
                 .WithMany(x => x.Steps)
                 .HasForeignKey(x => x.AgentRunId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Git publish history. Holds no credentials: the log is redacted
+        // and the remote URL is stored without any user information.
+        modelBuilder.Entity<GitPublishOperation>(entity =>
+        {
+            entity.ToTable("GitPublishOperations");
+
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.LocalPath)
+                .IsRequired()
+                .HasMaxLength(1000);
+
+            entity.Property(x => x.RemoteUrl)
+                .IsRequired()
+                .HasMaxLength(2000);
+
+            entity.Property(x => x.Branch)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            entity.Property(x => x.CommitMessage)
+                .HasMaxLength(2000);
+
+            entity.Property(x => x.CommitSha)
+                .HasMaxLength(64);
+
+            entity.Property(x => x.Status)
+                .IsRequired()
+                .HasDefaultValue(
+                    DevAssistant.Domain.Enums.GitPublishStatus.Pending);
+
+            entity.Property(x => x.Log)
+                .HasMaxLength(8000);
+
+            entity.Property(x => x.ErrorMessage)
+                .HasMaxLength(4000);
+
+            entity.HasIndex(x => x.StartedAtUtc);
+
+            entity.HasIndex(x => x.DeveloperTaskId);
+
+            entity.HasOne(x => x.DeveloperTask)
+                .WithMany()
+                .HasForeignKey(x => x.DeveloperTaskId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(x => x.Repository)
+                .WithMany()
+                .HasForeignKey(x => x.RepositoryId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

@@ -1,0 +1,311 @@
+@page "/git-publish"
+@rendermode InteractiveServer
+
+@using DevAssistant.Application.Abstractions
+@using DevAssistant.Application.Models
+@using DevAssistant.Domain.Enums
+
+@inject IGitPublishService PublishService
+@inject IGitCredentialProvider CredentialProvider
+
+<PageTitle>Publish to Git</PageTitle>
+
+<h3>Publish a Project to Git</h3>
+
+<p>
+    Push any folder on this machine to a Git repository you have already
+    created. Credentials are read from a local file and never leave this
+    machine.
+</p>
+
+<div class="card p-3 mb-4">
+    <h5>Credentials</h5>
+
+    @if (_credentialInfo is null)
+    {
+        <p class="text-muted mb-0">Checking the credentials file...</p>
+    }
+    else
+    {
+        <p class="mb-1">
+            <strong>File:</strong>
+            <code>@_credentialInfo.FilePath</code>
+        </p>
+
+        @if (_credentialInfo.ConfiguredHosts.Count > 0)
+        {
+            <p class="text-success mb-1">
+                Credentials found for:
+                @string.Join(", ", _credentialInfo.ConfiguredHosts)
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_credentialInfo.Problem))
+        {
+            <p class="text-warning mb-1">@_credentialInfo.Problem</p>
+        }
+
+        <details class="mt-2">
+            <summary class="text-muted">Expected file format</summary>
+            <pre class="mt-2 mb-0"><code># One section per Git host.
+[github.com]
+username = your-github-username
+token    = your-personal-access-token
+
+[gitlab.com]
+username = your-gitlab-username
+token    = your-gitlab-token</code></pre>
+            <small class="text-muted">
+                Keep this file outside any folder you publish, so the
+                token is never committed.
+            </small>
+        </details>
+    }
+</div>
+
+<div class="card p-3 mb-4">
+    <h5>Project</h5>
+
+    <div class="mb-3">
+        <label class="form-label">Local folder</label>
+
+        <div class="input-group">
+            <input class="form-control"
+                   @bind="_localPath"
+                   placeholder="C:\path\to\your\project" />
+
+            <button class="btn btn-outline-secondary"
+                    type="button"
+                    @onclick="InspectAsync"
+                    disabled="@(_isInspecting || _isPublishing)">
+                @(_isInspecting ? "Checking..." : "Check folder")
+            </button>
+        </div>
+    </div>
+
+    @if (_status is not null)
+    {
+        @if (!string.IsNullOrWhiteSpace(_status.Problem))
+        {
+            <div class="alert alert-danger">@_status.Problem</div>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-2">
+                <li>
+                    <strong>Git repository:</strong>
+                    @(_status.IsGitRepository ? "yes" : "no, it will be created")
+                </li>
+                @if (!string.IsNullOrWhiteSpace(_status.CurrentBranch))
+                {
+                    <li>
+                        <strong>Current branch:</strong>
+                        @_status.CurrentBranch
+                    </li>
+                }
+                @if (!string.IsNullOrWhiteSpace(_status.RemoteUrl))
+                {
+                    <li>
+                        <strong>Existing remote:</strong>
+                        <code>@_status.RemoteUrl</code>
+                    </li>
+                }
+                <li>
+                    <strong>Files to publish:</strong>
+                    @_status.PendingFileCount
+                </li>
+            </ul>
+
+            @foreach (var warning in _status.Warnings)
+            {
+                <div class="alert alert-warning py-2">@warning</div>
+            }
+
+            @if (_status.PendingFiles.Count > 0)
+            {
+                <details>
+                    <summary>
+                        Show files (@_status.PendingFiles.Count listed)
+                    </summary>
+                    <pre class="mt-2 mb-0"><code>@string.Join("\n", _status.PendingFiles)</code></pre>
+                </details>
+            }
+        }
+    }
+</div>
+
+<div class="card p-3 mb-4">
+    <h5>Destination</h5>
+
+    <div class="mb-3">
+        <label class="form-label">Remote repository URL</label>
+        <input class="form-control"
+               @bind="_remoteUrl"
+               placeholder="https://github.com/owner/repository.git" />
+        <small class="text-muted">
+            Create the repository on your Git host first, with no README
+            or licence file.
+        </small>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Branch</label>
+            <input class="form-control" @bind="_branch" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Commit message</label>
+            <input class="form-control" @bind="_commitMessage" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Author name (optional)</label>
+            <input class="form-control" @bind="_authorName" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Author email (optional)</label>
+            <input class="form-control" @bind="_authorEmail" />
+        </div>
+    </div>
+
+    <div class="form-check mb-3">
+        <input class="form-check-input"
+               type="checkbox"
+               id="forcePush"
+               @bind="_forcePush" />
+        <label class="form-check-label" for="forcePush">
+            Force push (overwrites history on the remote)
+        </label>
+    </div>
+
+    <button class="btn btn-primary"
+            @onclick="PublishAsync"
+            disabled="@(_isPublishing || _isInspecting)">
+        @(_isPublishing ? "Publishing..." : "Publish to Git")
+    </button>
+</div>
+
+@if (_result is not null)
+{
+    <div class="card p-3">
+        <h5>Result</h5>
+
+        @if (_result.Succeeded)
+        {
+            <div class="alert alert-success">
+                @(_result.Status == GitPublishStatus.NothingToPublish
+                    ? "Nothing to publish. The remote is already up to date."
+                    : $"Published {_result.FilesCommitted} file(s) to {_result.Branch}.")
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(_result.CommitSha))
+            {
+                <p class="mb-1">
+                    <strong>Commit:</strong>
+                    <code>@_result.CommitSha</code>
+                </p>
+            }
+
+            <p class="mb-1">
+                <strong>Remote:</strong>
+                <code>@_result.RemoteUrl</code>
+            </p>
+        }
+        else
+        {
+            <div class="alert alert-danger">@_result.ErrorMessage</div>
+        }
+
+        @if (_result.Log.Count > 0)
+        {
+            <details>
+                <summary>Command log</summary>
+                <pre class="mt-2 mb-0"><code>@string.Join("\n", _result.Log)</code></pre>
+            </details>
+        }
+    </div>
+}
+
+@code {
+    private string _localPath = string.Empty;
+    private string _remoteUrl = string.Empty;
+    private string _branch = "main";
+    private string _commitMessage = "Initial commit";
+    private string _authorName = string.Empty;
+    private string _authorEmail = string.Empty;
+    private bool _forcePush;
+
+    private bool _isInspecting;
+    private bool _isPublishing;
+
+    private GitWorkspaceStatus? _status;
+    private GitPublishResult? _result;
+    private GitCredentialFileInfo? _credentialInfo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _credentialInfo = await CredentialProvider.DescribeAsync();
+    }
+
+    private async Task InspectAsync()
+    {
+        _isInspecting = true;
+        _result = null;
+
+        try
+        {
+            _status = await PublishService.InspectAsync(_localPath);
+
+            // Prefill from what the folder already uses.
+            if (!string.IsNullOrWhiteSpace(_status.CurrentBranch) &&
+                _status.CurrentBranch != "HEAD")
+            {
+                _branch = _status.CurrentBranch;
+            }
+
+            if (string.IsNullOrWhiteSpace(_remoteUrl) &&
+                !string.IsNullOrWhiteSpace(_status.RemoteUrl))
+            {
+                _remoteUrl = _status.RemoteUrl;
+            }
+        }
+        finally
+        {
+            _isInspecting = false;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        _isPublishing = true;
+        _result = null;
+
+        try
+        {
+            _result = await PublishService.PublishAsync(
+                new GitPublishRequest
+                {
+                    LocalPath = _localPath,
+                    RemoteUrl = _remoteUrl,
+                    Branch = _branch,
+                    CommitMessage = _commitMessage,
+                    AuthorName = _authorName,
+                    AuthorEmail = _authorEmail,
+                    ForcePush = _forcePush
+                });
+
+            if (_result.Succeeded)
+            {
+                _status = await PublishService.InspectAsync(_localPath);
+            }
+        }
+        finally
+        {
+            _isPublishing = false;
+        }
+    }
+}

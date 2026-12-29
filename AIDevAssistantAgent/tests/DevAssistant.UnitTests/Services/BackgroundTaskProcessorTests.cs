@@ -1,4 +1,5 @@
-﻿using DevAssistant.Domain.Entities;
+﻿using DevAssistant.Application.Abstractions;
+using DevAssistant.Domain.Entities;
 using DevAssistant.Domain.Enums;
 using DevAssistant.Infrastructure.Options;
 using DevAssistant.Infrastructure.Persistence;
@@ -132,9 +133,20 @@ public class BackgroundTaskProcessorTests
             TimeoutSeconds = 10
         });
 
+        var executionOptions = Options.Create(new TaskExecutionOptions
+        {
+            TimeoutSeconds = 600
+        });
+
+        // No handlers are registered, so a queued task is expected to
+        // fail validation rather than execute.
+        var handlers = Array.Empty<ITaskHandler>();
+
         return new BackgroundTaskProcessor(
             dbContext,
-            ollamaOptions,null, null,
+            ollamaOptions,
+            executionOptions,
+            handlers,
             NullLogger<BackgroundTaskProcessor>.Instance);
     }
 

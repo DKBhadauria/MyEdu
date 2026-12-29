@@ -1,5 +1,6 @@
 using DevAssistant.Application.Abstractions;
 using DevAssistant.Application.Models;
+using DevAssistant.Infrastructure.Git;
 using DevAssistant.Infrastructure.Options;
 using DevAssistant.Infrastructure.Persistence;
 using DevAssistant.Infrastructure.Queues;
@@ -59,6 +60,14 @@ builder.Services.AddScoped<IBackgroundTaskProcessor, BackgroundTaskProcessor>();
 
 builder.Services.Configure<TaskExecutionOptions>(
     builder.Configuration.GetSection(TaskExecutionOptions.SectionName));
+
+// Git publishing: runs git locally, reads credentials from a local file.
+builder.Services.Configure<GitOptions>(
+    builder.Configuration.GetSection(GitOptions.SectionName));
+builder.Services.AddSingleton<IGitCommandRunner, GitCommandRunner>();
+builder.Services.AddSingleton<IGitCredentialProvider, FileGitCredentialProvider>();
+builder.Services.AddScoped<IGitPublishService, GitPublishService>();
+builder.Services.AddScoped<ITaskHandler, GitPublishTaskHandler>();
 builder.Services.AddSingleton<ITaskCancellationRegistry, TaskCancellationRegistry>();
 builder.Services.AddScoped<ITaskCoordinator, TaskCoordinator>();
 builder.Services.AddScoped<TaskRecoveryService>();
@@ -164,5 +173,6 @@ settingsGroup.MapPut("", async (
 });
 
 app.MapTaskEndpoints();
+app.MapGitEndpoints();
 
 app.Run();

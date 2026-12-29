@@ -1,4 +1,4 @@
-﻿
+
 namespace DevAssistant.Domain.Enums;
 
 public enum TaskType
@@ -8,5 +8,6 @@ public enum TaskType
     CodeReview = 2,
     TestGeneration = 3,
     Build = 4,
-    TestExecution = 5
+    TestExecution = 5,
+    GitPublish = 6
 }

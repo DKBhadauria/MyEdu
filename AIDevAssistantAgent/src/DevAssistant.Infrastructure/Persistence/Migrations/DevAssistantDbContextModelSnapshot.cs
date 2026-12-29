@@ -186,6 +186,75 @@ namespace DevAssistant.Infrastructure.Persistence.Migrations
                     b.ToTable("DeveloperTasks", (string)null);
                 });
 
+            modelBuilder.Entity("DevAssistant.Domain.Entities.GitPublishOperation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Branch")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CommitMessage")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CommitSha")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DeveloperTaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FilesCommitted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LocalPath")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Log")
+                        .HasMaxLength(8000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RemoteUrl")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RepositoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeveloperTaskId");
+
+                    b.HasIndex("RepositoryId");
+
+                    b.HasIndex("StartedAtUtc");
+
+                    b.ToTable("GitPublishOperations", (string)null);
+                });
+
             modelBuilder.Entity("DevAssistant.Domain.Entities.Repository", b =>
                 {
                     b.Property<int>("Id")
@@ -261,6 +330,23 @@ namespace DevAssistant.Infrastructure.Persistence.Migrations
                         .WithMany("Tasks")
                         .HasForeignKey("RepositoryId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Repository");
+                });
+
+            modelBuilder.Entity("DevAssistant.Domain.Entities.GitPublishOperation", b =>
+                {
+                    b.HasOne("DevAssistant.Domain.Entities.DeveloperTask", "DeveloperTask")
+                        .WithMany()
+                        .HasForeignKey("DeveloperTaskId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("DevAssistant.Domain.Entities.Repository", "Repository")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("DeveloperTask");
 
                     b.Navigation("Repository");
                 });
