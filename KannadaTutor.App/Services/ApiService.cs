@@ -12,7 +12,7 @@ public class ApiService
     public ApiService()
     {
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        _baseUrl = Preferences.Get("ApiBaseUrl", "http://10.0.2.2:8080");
+        _baseUrl = Preferences.Get("ApiBaseUrl", "https://dkumardear-kannada-tutor-api.hf.space");
     }
 
     public void UpdateBaseUrl(string url)

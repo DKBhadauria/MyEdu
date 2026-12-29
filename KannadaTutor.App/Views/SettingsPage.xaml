@@ -19,10 +19,10 @@
                 <VerticalStackLayout Spacing="12">
                     <Label Text="API Server URL" FontAttributes="Bold" FontSize="14"
                            TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}" />
-                    <Label Text="For Android emulator use: http://10.0.2.2:8080&#10;For device on same WiFi, use your PC's local IP: http://192.168.x.x:8080&#10;For deployed backend, use your Render/Railway URL."
+                    <Label Text="Cloud (HuggingFace): https://dkumardear-kannada-tutor-api.hf.space&#10;Same WiFi (PC): http://192.168.x.x:8080"
                            FontSize="12" TextColor="#7F8C8D" />
                     <Entry Text="{Binding ApiBaseUrl}"
-                           Placeholder="http://10.0.2.2:8080"
+                           Placeholder="https://dkumardear-kannada-tutor-api.hf.space"
                            Keyboard="Url"
                            TextColor="{AppThemeBinding Light=#2C3E50, Dark=White}"
                            BackgroundColor="Transparent" />
