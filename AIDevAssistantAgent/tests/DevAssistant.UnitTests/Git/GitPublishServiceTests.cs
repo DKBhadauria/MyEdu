@@ -127,6 +127,39 @@ public class GitPublishServiceTests
     }
 
     [Fact]
+    public async Task PublishAsync_ShouldWriteCredentialFileWithBareLineFeed()
+    {
+        using var folder = new TemporaryFolder();
+
+        string? captured = null;
+
+        var runner = new FakeGitCommandRunner(arguments =>
+        {
+            if (Matches(arguments, "push"))
+            {
+                // Read the file while the push is "running", before cleanup.
+                var helper = arguments.Single(x => x.StartsWith(
+                    "credential.helper=store", StringComparison.Ordinal));
+
+                var path = helper.Split('"')[1]
+                    .Replace('/', Path.DirectorySeparatorChar);
+
+                captured = File.ReadAllText(path);
+            }
+
+            return HappyPath(arguments, isRepository: true);
+        });
+
+        await Create(runner).PublishAsync(Request(folder.Path));
+
+        Assert.NotNull(captured);
+
+        // git's store helper only strips "\n"; a "\r" breaks host matching.
+        Assert.DoesNotContain("\r", captured);
+        Assert.EndsWith("@github.com\n", captured);
+    }
+
+    [Fact]
     public async Task PublishAsync_ShouldReportNothingToPublish()
     {
         using var folder = new TemporaryFolder();

@@ -672,7 +672,9 @@ public sealed class GitPublishService : IGitPublishService
             $"{Uri.EscapeDataString(credential.Token)}@" +
             $"{uri.Host}";
 
-        File.WriteAllText(filePath, line + Environment.NewLine);
+        // Must be a bare LF. git's store helper only strips "\n", so a
+        // Windows CRLF leaves "\r" on the host and the entry never matches.
+        File.WriteAllText(filePath, line + "\n");
 
         return filePath;
     }
