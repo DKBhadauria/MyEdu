@@ -1,0 +1,6 @@
+@AzureAISearch.Api_HostAddress = http://localhost:5030
+
+GET {{AzureAISearch.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
