@@ -1,0 +1,52 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.dll
+*.pdb
+
+# Secrets / local config
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+appsettings.*.local.json
+*.pfx
+*.pem
+*.key
+
+# SQLite databases (local data, may hold tokens)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Test / coverage output
+TestResults/
+coverage/
+
+# Node / n8n
+node_modules/
+.n8n/
+
+# OS files
+.DS_Store
+Thumbs.db
