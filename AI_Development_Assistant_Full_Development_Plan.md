@@ -1058,3 +1058,10 @@ Check the official documentation again when implementation starts because packag
 The first usable release is a **single-user, local C# development assistant** with repository intelligence, AI code review, unit-test generation and validation, and approval-controlled Git automation. It uses Ollama with Qwen2.5-Coder 7B, SQLite, Roslyn, ASP.NET Core Minimal APIs and Blazor on .NET 10.
 
 The assistant should be treated as a developer productivity tool, not an autonomous engineer. The developer remains responsible for reviewing findings, confirming expected behaviour, approving changes and deciding what is pushed or merged.
+---------------------------------------------------------------------
+Provide git credentials here:
+C:\Users\<username>\.devassistant\git-credentials.txt (create the .devassistant folder yourself):
+[github.com]
+username = your-github-username
+token    = ghp_xxxxxxxxxxxxxxxxxxxx
+
