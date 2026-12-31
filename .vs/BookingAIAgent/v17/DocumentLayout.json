@@ -1,0 +1,126 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|c:\\nous_dk\\pocs\\ai-pocs\\movieagent\\bookingaiagent\\bookingaiagent\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|solutionrelative:bookingaiagent\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|c:\\nous_dk\\pocs\\ai-pocs\\movieagent\\bookingaiagent\\bookingaiagent\\models\\bookingcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|solutionrelative:bookingaiagent\\models\\bookingcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|c:\\nous_dk\\pocs\\ai-pocs\\movieagent\\bookingaiagent\\bookingaiagent\\services\\browserservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|solutionrelative:bookingaiagent\\services\\browserservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|c:\\nous_dk\\pocs\\ai-pocs\\movieagent\\bookingaiagent\\bookingaiagent\\services\\bookingtools.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|solutionrelative:bookingaiagent\\services\\bookingtools.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|c:\\nous_dk\\pocs\\ai-pocs\\movieagent\\bookingaiagent\\bookingaiagent\\bookingagent.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|solutionrelative:bookingaiagent\\bookingagent.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|c:\\nous_dk\\pocs\\ai-pocs\\movieagent\\bookingaiagent\\bookingaiagent\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{D9DFCA53-B00B-4CF7-8822-9F86A5B6B6D2}|BookingAIAgent\\BookingAIAgent.csproj|solutionrelative:bookingaiagent\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "BookingAgent.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\BookingAgent.cs",
+              "RelativeDocumentMoniker": "BookingAIAgent\\BookingAgent.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\BookingAgent.cs",
+              "RelativeToolTip": "BookingAIAgent\\BookingAgent.cs",
+              "ViewState": "AgIAAKwAAAAAAAAAAAAIwMUAAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-06T08:46:12.014Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "BookingTools.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Services\\BookingTools.cs",
+              "RelativeDocumentMoniker": "BookingAIAgent\\Services\\BookingTools.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Services\\BookingTools.cs",
+              "RelativeToolTip": "BookingAIAgent\\Services\\BookingTools.cs",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAAAAwAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-06T08:45:00.557Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "BrowserService.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Services\\BrowserService.cs",
+              "RelativeDocumentMoniker": "BookingAIAgent\\Services\\BrowserService.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Services\\BrowserService.cs",
+              "RelativeToolTip": "BookingAIAgent\\Services\\BrowserService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAArAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-06T08:41:59.402Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "BookingContext.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Models\\BookingContext.cs",
+              "RelativeDocumentMoniker": "BookingAIAgent\\Models\\BookingContext.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Models\\BookingContext.cs",
+              "RelativeToolTip": "BookingAIAgent\\Models\\BookingContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-06T08:40:32.652Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\appsettings.json",
+              "RelativeDocumentMoniker": "BookingAIAgent\\appsettings.json",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\appsettings.json",
+              "RelativeToolTip": "BookingAIAgent\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-01-06T08:38:21.015Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Program.cs",
+              "RelativeDocumentMoniker": "BookingAIAgent\\Program.cs",
+              "ToolTip": "C:\\NOUS_DK\\POCs\\AI-POCs\\MovieAgent\\BookingAIAgent\\BookingAIAgent\\Program.cs",
+              "RelativeToolTip": "BookingAIAgent\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-06T08:28:21.825Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
