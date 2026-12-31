@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+
+## App data (local cache, never committed)
+*.db
+*.db-shm
+*.db-wal
+
+## Secrets — never commit, always via dotnet user-secrets or env vars
+appsettings.*.json
+!appsettings.json
+**/secrets.json
+
+## Playwright
+**/bin/**/.playwright/
+
+## IDE
+.vs/
+.vscode/
+*.suo

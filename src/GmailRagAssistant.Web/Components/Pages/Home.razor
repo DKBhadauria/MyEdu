@@ -1,0 +1,320 @@
+@page "/"
+@rendermode InteractiveServer
+@using GmailRagAssistant.Agents
+@using GmailRagAssistant.Agents.Rag
+@using GmailRagAssistant.Core.Data
+@using GmailRagAssistant.Core.Email
+@using GmailRagAssistant.Core.WebIngestion
+@inject IEmailService EmailService
+@inject IEmailRepository EmailRepository
+@inject IEmailTriageAgent EmailTriageAgent
+@inject IEmailReplyDraftAgent EmailReplyDraftAgent
+@inject IEmailQaAgent EmailQaAgent
+@inject IRagIngestionAgent RagIngestionAgent
+@inject IRagQaAgent RagQaAgent
+@inject IPlaywrightIngestionService PlaywrightIngestionService
+
+<PageTitle>Gmail RAG Assistant</PageTitle>
+
+<div class="app-shell">
+    <div class="mode-switch">
+        <button class="@(mode == Mode.Email ? "active" : "")" @onclick="() => SwitchMode(Mode.Email)">Email</button>
+        <button class="@(mode == Mode.Files ? "active" : "")" @onclick="() => SwitchMode(Mode.Files)">My Files</button>
+    </div>
+
+    @if (mode == Mode.Email)
+    {
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Email</h2>
+                <button @onclick="RefreshEmailsAsync" disabled="@isRefreshing">
+                    @(isRefreshing ? "Refreshing..." : "Refresh latest emails")
+                </button>
+            </div>
+
+            <div class="chat">
+                <div class="chat-history">
+                    @foreach (var entry in emailChat)
+                    {
+                        <p class="chat-question">@entry.Question</p>
+                        <p class="chat-answer">@entry.Answer</p>
+                    }
+                </div>
+                <div class="chat-input">
+                    <input @bind="emailQuestion" @bind:event="oninput" placeholder="e.g. did I get an email from Acme Corp?" />
+                    <button @onclick="AskEmailQuestionAsync" disabled="@isAskingEmail">Ask</button>
+                </div>
+            </div>
+
+            <div class="pending-replies">
+                <h3>Pending Replies (@pendingReplies.Count)</h3>
+                @if (pendingReplies.Count == 0)
+                {
+                    <p class="muted">No action-required emails right now. Click "Refresh latest emails" to check.</p>
+                }
+                else
+                {
+                    @foreach (var email in pendingReplies)
+                    {
+                        <div class="reply-card">
+                            <div class="reply-meta"><strong>@email.Subject</strong> — @email.Sender</div>
+                            <div class="reply-reason">@email.Reason (@email.Priority)</div>
+                            @if (!string.IsNullOrEmpty(email.DraftId))
+                            {
+                                <div class="reply-draft">
+                                    <em>Draft ready — open Gmail to review and send:</em>
+                                    <p>@email.DraftText</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="muted">Drafting reply...</p>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="panel">
+            <div class="panel-header">
+                <h2>My Files</h2>
+            </div>
+
+            <div class="upload-row">
+                <InputFile OnChange="OnFileSelectedAsync" />
+                @if (isUploading)
+                {
+                    <span>Uploading...</span>
+                }
+            </div>
+
+            <div class="url-row">
+                <input @bind="urlToIngest" @bind:event="oninput" placeholder="https://example.com/page" />
+                <button @onclick="AddUrlAsync" disabled="@isIngestingUrl">Add URL</button>
+            </div>
+
+            <div class="documents">
+                <h3>Documents (@documents.Count)</h3>
+                @foreach (var doc in documents)
+                {
+                    <div class="document-row">
+                        <span>@doc.SourceName</span>
+                        <span class="muted">(@doc.SourceType)</span>
+                        <button @onclick="() => DeleteDocumentAsync(doc.DocumentId)">Delete</button>
+                    </div>
+                }
+            </div>
+
+            <div class="chat">
+                <div class="chat-history">
+                    @foreach (var entry in filesChat)
+                    {
+                        <p class="chat-question">@entry.Question</p>
+                        <p class="chat-answer">@entry.Answer</p>
+                    }
+                </div>
+                <div class="chat-input">
+                    <input @bind="filesQuestion" @bind:event="oninput" placeholder="Ask a question about your uploaded files" />
+                    <button @onclick="AskFilesQuestionAsync" disabled="@isAskingFiles">Ask</button>
+                </div>
+            </div>
+        </section>
+    }
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="status-bar">@statusMessage</div>
+    }
+</div>
+
+@code {
+    private enum Mode { Email, Files }
+
+    private Mode mode = Mode.Email;
+    private string? statusMessage;
+
+    // Email mode state
+    private bool isRefreshing;
+    private bool isAskingEmail;
+    private string emailQuestion = string.Empty;
+    private List<(string Question, string Answer)> emailChat = [];
+    private List<EmailRecord> pendingReplies = [];
+
+    // Files mode state
+    private bool isUploading;
+    private bool isIngestingUrl;
+    private bool isAskingFiles;
+    private string urlToIngest = string.Empty;
+    private string filesQuestion = string.Empty;
+    private List<(string Question, string Answer)> filesChat = [];
+    private List<DocumentSummaryDto> documents = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Tolerate missing credentials on first run (see README setup steps) so the page still
+        // renders instead of a 500 - actions that need Gmail/Azure will surface their own errors.
+        try
+        {
+            pendingReplies = (await EmailRepository.GetPendingRepliesAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Could not load cached emails yet: {ex.Message}";
+        }
+
+        try
+        {
+            documents = (await RagIngestionAgent.ListDocumentsAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Could not load documents yet (check Azure config in README): {ex.Message}";
+        }
+    }
+
+    private void SwitchMode(Mode target) => mode = target;
+
+    private async Task RefreshEmailsAsync()
+    {
+        isRefreshing = true;
+        statusMessage = "Fetching latest emails from Gmail...";
+        StateHasChanged();
+
+        try
+        {
+            await EmailService.RefreshLatestMessagesAsync();
+            statusMessage = "Classifying emails...";
+            StateHasChanged();
+
+            await EmailTriageAgent.ClassifyAllAsync();
+            statusMessage = "Drafting replies for action-required emails (never sent automatically)...";
+            StateHasChanged();
+
+            await EmailReplyDraftAgent.DraftPendingRepliesAsync();
+
+            pendingReplies = (await EmailRepository.GetPendingRepliesAsync()).ToList();
+            statusMessage = $"Done. {pendingReplies.Count} email(s) need a reply.";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Refresh failed: {ex.Message}";
+        }
+        finally
+        {
+            isRefreshing = false;
+        }
+    }
+
+    private async Task AskEmailQuestionAsync()
+    {
+        if (string.IsNullOrWhiteSpace(emailQuestion)) return;
+
+        var question = emailQuestion;
+        emailQuestion = string.Empty;
+        isAskingEmail = true;
+        StateHasChanged();
+
+        try
+        {
+            var answer = await EmailQaAgent.AnswerAsync(question);
+            emailChat.Add((question, answer));
+        }
+        catch (Exception ex)
+        {
+            emailChat.Add((question, $"Error: {ex.Message}"));
+        }
+        finally
+        {
+            isAskingEmail = false;
+        }
+    }
+
+    private async Task OnFileSelectedAsync(Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs e)
+    {
+        isUploading = true;
+        statusMessage = $"Uploading {e.File.Name}...";
+        StateHasChanged();
+
+        try
+        {
+            const long maxSizeBytes = 25 * 1024 * 1024;
+            await using var stream = e.File.OpenReadStream(maxSizeBytes);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+
+            await RagIngestionAgent.IngestAsync(e.File.Name, memory.ToArray());
+            documents = (await RagIngestionAgent.ListDocumentsAsync()).ToList();
+            statusMessage = $"Uploaded {e.File.Name}.";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Upload failed: {ex.Message}";
+        }
+        finally
+        {
+            isUploading = false;
+        }
+    }
+
+    private async Task AddUrlAsync()
+    {
+        if (string.IsNullOrWhiteSpace(urlToIngest)) return;
+
+        var url = urlToIngest;
+        urlToIngest = string.Empty;
+        isIngestingUrl = true;
+        statusMessage = $"Rendering {url} with Playwright...";
+        StateHasChanged();
+
+        try
+        {
+            var text = await PlaywrightIngestionService.FetchPageTextAsync(url);
+            var syntheticFileName = $"{new Uri(url).Host}-{Guid.NewGuid():n}.txt";
+            await RagIngestionAgent.IngestAsync(syntheticFileName, System.Text.Encoding.UTF8.GetBytes(text));
+
+            documents = (await RagIngestionAgent.ListDocumentsAsync()).ToList();
+            statusMessage = $"Added {url}.";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Failed to add URL: {ex.Message}";
+        }
+        finally
+        {
+            isIngestingUrl = false;
+        }
+    }
+
+    private async Task DeleteDocumentAsync(string documentId)
+    {
+        await RagIngestionAgent.DeleteDocumentAsync(documentId);
+        documents = (await RagIngestionAgent.ListDocumentsAsync()).ToList();
+    }
+
+    private async Task AskFilesQuestionAsync()
+    {
+        if (string.IsNullOrWhiteSpace(filesQuestion)) return;
+
+        var question = filesQuestion;
+        filesQuestion = string.Empty;
+        isAskingFiles = true;
+        StateHasChanged();
+
+        try
+        {
+            var answer = await RagQaAgent.AnswerAsync(question);
+            filesChat.Add((question, answer));
+        }
+        catch (Exception ex)
+        {
+            filesChat.Add((question, $"Error: {ex.Message}"));
+        }
+        finally
+        {
+            isAskingFiles = false;
+        }
+    }
+}
