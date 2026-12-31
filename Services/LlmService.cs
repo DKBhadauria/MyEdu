@@ -12,7 +12,7 @@ public class LlmService
     public LlmService(ILogger<LlmService> logger)
     {
         var modelParams = new ModelParams(
-            @"C:\\NOUS_DK\\POCs\\AI-POCs\\Mistral-v0.1\\Model\\mistral-7b-instruct-v0.1.Q4_K_M.gguf")
+            @"C:\\DK\\Model\\mistral-7b-instruct-v0.1.Q4_K_M.gguf")
         {
             ContextSize = 512,
             GpuLayerCount = 0,   // ✅ CPU only
